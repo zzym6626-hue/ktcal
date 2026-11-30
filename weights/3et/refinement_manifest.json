@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "context_frames": 3,
+  "crop_size": 33,
+  "patch_encoding": "log1p of nonnegative stored input; float16 rounded then float32",
+  "checkpoints": {
+    "local_heatmap.pt": {
+      "path": "weights/3et/local_heatmap.pt",
+      "architecture": "local_heatmap_v1",
+      "sha256": "23ef39047043df6b31c9de394b2fb37d11d022acac0f47102de9169c54ff2368",
+      "source_sha256": "e714b005358db97d046c47a869fff722c4dfaa03afb7f7e73461099ee5b5c3cd",
+      "training_epoch": 7
+    },
+    "local_cnn.pt": {
+      "path": "weights/3et/local_cnn.pt",
+      "architecture": "local_cnn_v1",
+      "sha256": "f6216bd7d3cd54826d1b2344e9abb5e24c32ac86c43dd19bfee5eebea6a140a3",
+      "source_sha256": "fc1616446884c4aea07121dcf04a17cbab191720ff2d340a1d9905cc64111311",
+      "training_epoch": 3
+    }
+  }
+}

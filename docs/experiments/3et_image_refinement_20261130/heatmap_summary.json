@@ -1,0 +1,15 @@
+{
+  "best_epoch": 7,
+  "best_p3": 0.9166666666666666,
+  "baseline": {
+    "p3": 0.9031182795698924,
+    "p5": 0.9618279569892473,
+    "p10": 0.9924731182795699,
+    "mean_error_px": 1.6291791153312567
+  },
+  "parameters": 119345,
+  "training_frames": 260800,
+  "validation_frames": 9300,
+  "holdout_used": false,
+  "offline_future_context": 1
+}

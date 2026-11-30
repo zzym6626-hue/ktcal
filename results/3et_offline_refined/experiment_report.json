@@ -1,0 +1,230 @@
+{
+  "refinement_sha256": {
+    "heatmap": "e714b005358db97d046c47a869fff722c4dfaa03afb7f7e73461099ee5b5c3cd",
+    "cnn": "fc1616446884c4aea07121dcf04a17cbab191720ff2d340a1d9905cc64111311"
+  },
+  "refinement_parameters": 217459,
+  "routing_scope": "tracker routing before all-frame visual refinement; final low-tier outputs also receive image correction",
+  "future_frames_used": true,
+  "schema": 1,
+  "protocol": "3ET offline full-100-frame STNet + KTCAL + image-conditioned local residual + median/Gaussian",
+  "config": {
+    "h5": "data/3et/test_aug.h5",
+    "stnet": "weights/3et/stnet_best.pt",
+    "matcher": "weights/3et/matcher_best.pt",
+    "output": "/root/autodl-tmp/3et_image_refined_20261130/report.json",
+    "device": "cuda",
+    "batch_size": 1,
+    "track_batch": 1,
+    "repeats": 3,
+    "views": "0:0:0,0:0:1,-2:0:0,-2:0:1,2:0:0,2:0:1,0:-2:0,0:-2:1,0:2:0,0:2:1",
+    "temperature": 0.65,
+    "ensemble": "median",
+    "filter": "ma7",
+    "search_size": "37x32",
+    "confidence": 0.28,
+    "min_psr": 2.55,
+    "q_pos": 0.05,
+    "q_vel": 0.2,
+    "r_px": 32.0,
+    "fusion_alpha": 0.75,
+    "tolerance": 1.0,
+    "no_graph": false,
+    "heatmap_checkpoint": "/root/autodl-tmp/3et_heatmap_residual_20261130/best.pt",
+    "cnn_checkpoint": "/root/autodl-tmp/3et_spatial_residual_20261130/best.pt",
+    "heatmap_weight": 0.5,
+    "cnn_weight": 0.25,
+    "median_window": 15,
+    "gaussian_sigma": 2.0,
+    "medium_policy": "state",
+    "template_refresh": 0,
+    "reset_velocity_scale": 1.0,
+    "tau1": 3.0,
+    "tau2": 5.0
+  },
+  "stnet_config": {
+    "dataset": "3ET+2025",
+    "window": 100,
+    "readout": "attention",
+    "temporal_variant": "dense",
+    "temporal_spatial_kernel": 1,
+    "block3_kernel": 5,
+    "unidirectional": false,
+    "input_divisor": 1.0,
+    "preprocessing": "raw_event_counts",
+    "best_epoch": 0
+  },
+  "h5_sha256": "04ab5b392e250b79426bd6fc93b0f4464f000ed8ab38ac925ef8e500affffb7e",
+  "stnet_sha256": "594497e981f43b3113f14f2b928dd97e3d1ce73ec603b19e4e2982e8725a18e0",
+  "matcher_sha256": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+  "metrics": {
+    "stnet": {
+      "frames": 9300,
+      "mean_error_px": 1.629179103560678,
+      "median_error_px": 1.1901905692255963,
+      "p1": 0.38268817204301075,
+      "p3": 0.9031182795698924,
+      "p5": 0.9618279569892473,
+      "p10": 0.9924731182795699,
+      "p15": 0.9970967741935484
+    },
+    "ktcal": {
+      "frames": 9300,
+      "mean_error_px": 1.4381396604369814,
+      "median_error_px": 1.063202421643966,
+      "p1": 0.46956989247311826,
+      "p3": 0.9267741935483871,
+      "p5": 0.9713978494623656,
+      "p10": 0.9930107526881721,
+      "p15": 0.9970967741935484
+    }
+  },
+  "tracker_stats": {
+    "tier1": 5648,
+    "tier2": 27,
+    "tier3": 3625,
+    "fusion_calls": 4,
+    "small_fusion_calls": 0,
+    "medium_rollbacks": 23,
+    "medium_refinements": 4,
+    "border_peaks": 490,
+    "frames": 9300,
+    "stnet_requests": 3652,
+    "global_predictions_precomputed": 9300
+  },
+  "latency": [
+    {
+      "stnet_ms": 3266.0431936383247,
+      "stnet_filtered_ms": 3270.7910761237144,
+      "total_ms": 10630.468003451824,
+      "ms_per_frame": 1.143061075639981,
+      "metrics": {
+        "stnet": {
+          "frames": 9300,
+          "mean_error_px": 1.629179103560678,
+          "median_error_px": 1.1901905692255963,
+          "p1": 0.38268817204301075,
+          "p3": 0.9031182795698924,
+          "p5": 0.9618279569892473,
+          "p10": 0.9924731182795699,
+          "p15": 0.9970967741935484
+        },
+        "ktcal": {
+          "frames": 9300,
+          "mean_error_px": 1.4381396604369814,
+          "median_error_px": 1.063202421643966,
+          "p1": 0.46956989247311826,
+          "p3": 0.9267741935483871,
+          "p5": 0.9713978494623656,
+          "p10": 0.9930107526881721,
+          "p15": 0.9970967741935484
+        }
+      },
+      "tracker_stats": {
+        "tier1": 5648,
+        "tier2": 27,
+        "tier3": 3625,
+        "fusion_calls": 4,
+        "small_fusion_calls": 0,
+        "medium_rollbacks": 23,
+        "medium_refinements": 4,
+        "border_peaks": 490,
+        "frames": 9300,
+        "stnet_requests": 3652,
+        "global_predictions_precomputed": 9300
+      }
+    },
+    {
+      "stnet_ms": 3265.9669667482376,
+      "stnet_filtered_ms": 3270.6996090710163,
+      "total_ms": 10684.166438877583,
+      "ms_per_frame": 1.1488351009545787,
+      "metrics": {
+        "stnet": {
+          "frames": 9300,
+          "mean_error_px": 1.629179103560678,
+          "median_error_px": 1.1901905692255963,
+          "p1": 0.38268817204301075,
+          "p3": 0.9031182795698924,
+          "p5": 0.9618279569892473,
+          "p10": 0.9924731182795699,
+          "p15": 0.9970967741935484
+        },
+        "ktcal": {
+          "frames": 9300,
+          "mean_error_px": 1.4381396604369814,
+          "median_error_px": 1.063202421643966,
+          "p1": 0.46956989247311826,
+          "p3": 0.9267741935483871,
+          "p5": 0.9713978494623656,
+          "p10": 0.9930107526881721,
+          "p15": 0.9970967741935484
+        }
+      },
+      "tracker_stats": {
+        "tier1": 5648,
+        "tier2": 27,
+        "tier3": 3625,
+        "fusion_calls": 4,
+        "small_fusion_calls": 0,
+        "medium_rollbacks": 23,
+        "medium_refinements": 4,
+        "border_peaks": 490,
+        "frames": 9300,
+        "stnet_requests": 3652,
+        "global_predictions_precomputed": 9300
+      }
+    },
+    {
+      "stnet_ms": 3321.8311443924904,
+      "stnet_filtered_ms": 3328.012738376856,
+      "total_ms": 10769.891522824764,
+      "ms_per_frame": 1.1580528519166413,
+      "metrics": {
+        "stnet": {
+          "frames": 9300,
+          "mean_error_px": 1.629179103560678,
+          "median_error_px": 1.1901905692255963,
+          "p1": 0.38268817204301075,
+          "p3": 0.9031182795698924,
+          "p5": 0.9618279569892473,
+          "p10": 0.9924731182795699,
+          "p15": 0.9970967741935484
+        },
+        "ktcal": {
+          "frames": 9300,
+          "mean_error_px": 1.4381396604369814,
+          "median_error_px": 1.063202421643966,
+          "p1": 0.46956989247311826,
+          "p3": 0.9267741935483871,
+          "p5": 0.9713978494623656,
+          "p10": 0.9930107526881721,
+          "p15": 0.9970967741935484
+        }
+      },
+      "tracker_stats": {
+        "tier1": 5648,
+        "tier2": 27,
+        "tier3": 3625,
+        "fusion_calls": 4,
+        "small_fusion_calls": 0,
+        "medium_rollbacks": 23,
+        "medium_refinements": 4,
+        "border_peaks": 490,
+        "frames": 9300,
+        "stnet_requests": 3652,
+        "global_predictions_precomputed": 9300
+      }
+    }
+  ],
+  "median_ms_per_frame": 1.1488351009545787,
+  "latency_scope": "warm H2D + all STNet views + soft decode + matching + KF + D2H + record filter; excludes disk/model loading/scoring/graph capture",
+  "validation_selected": true,
+  "final_holdout_used": false,
+  "labels_used_for_inference": false,
+  "environment": {
+    "torch": "2.1.0+cu121",
+    "numpy": "1.24.1",
+    "gpu": "NVIDIA GeForce RTX 3090"
+  }
+}

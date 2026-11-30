@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate the released 100-frame STNet + KTCAL on 3ET test_aug.h5."""
+"""Evaluate offline STNet + KTCAL + local image refinement on all 3ET validation frames."""
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ import time
 import h5py
 import numpy as np
 import torch
+from ktcal_paper.image_refinement import load_heatmap,load_cnn,post_smooth,refine_tracker_output
 
 from ktcal_paper.combined_3et import (
     SCALE, _sha256, load_matcher_checkpoint, load_stnet_checkpoint,
@@ -49,6 +50,12 @@ def build_parser():
                         help='Applied only on accepted medium-tier refinements')
     parser.add_argument('--tolerance', type=float, default=1.)
     parser.add_argument('--no-graph', action='store_true', help='Disable matcher CUDA Graph')
+    parser.add_argument('--heatmap-checkpoint', default='weights/3et/local_heatmap.pt')
+    parser.add_argument('--cnn-checkpoint', default='weights/3et/local_cnn.pt')
+    parser.add_argument('--heatmap-weight', type=float, default=.5)
+    parser.add_argument('--cnn-weight', type=float, default=.25)
+    parser.add_argument('--median-window', type=int, default=15)
+    parser.add_argument('--gaussian-sigma', type=float, default=2.)
     return parser
 
 
@@ -64,6 +71,12 @@ def tracker_options(args):
 
 
 def validate_args(args):
+    if (not np.isfinite([args.heatmap_weight, args.cnn_weight, args.gaussian_sigma]).all()
+            or min(args.heatmap_weight, args.cnn_weight) < 0
+            or args.heatmap_weight + args.cnn_weight > 1
+            or args.median_window < 1 or args.median_window % 2 != 1
+            or args.gaussian_sigma <= 0):
+        raise ValueError('Invalid image refinement configuration')
     if min(args.batch_size, args.track_batch, args.repeats) < 1:
         raise ValueError('Batch sizes and repeats must be positive')
     positive = (args.temperature, args.tolerance, args.q_pos, args.q_vel, args.r_px)
@@ -91,7 +104,7 @@ def print_summary(report, output):
     frames = report['metrics']['ktcal']['frames']
     stnet_ms = float(np.median([row['stnet_filtered_ms'] for row in report['latency']])) / frames
     for key, name, latency in (('stnet', 'STNet', stnet_ms),
-                               ('ktcal', 'STNet + KTCAL', report['median_ms_per_frame'])):
+                               ('ktcal', 'KTCAL + image refine', report['median_ms_per_frame'])):
         metric = report['metrics'][key]
         print(f"{name:<20} {metric['mean_error_px']:>10.3f} "
               f"{metric['p3']:>8.2%} {metric['p5']:>8.2%} {metric['p10']:>8.2%} {latency:>10.3f}")
@@ -108,7 +121,7 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     views = validate_args(args)
     output = Path(args.output)
-    if output.exists():
+    if output.exists() or output.with_suffix('.npz').exists():
         raise FileExistsError(f'Report already exists; choose a new --output: {output}')
     h5, label_key, shape, _ = validate_validation_h5(args.h5)
     if h5.name != 'test_aug.h5' or shape != (93, 100, 2, 60, 80):
@@ -124,6 +137,8 @@ def main(argv=None):
     with h5py.File(h5, 'r') as handle:
         frames = torch.from_numpy(handle['frames'][:].astype(np.float32))
         labels = handle[label_key][:, :, :2].astype(np.float32)
+    post_h=load_heatmap(args.heatmap_checkpoint,args.device)
+    post_c=load_cnn(args.cnn_checkpoint,args.device)
     trackers = {}
 
     def run_tracking(prediction):
@@ -148,7 +163,8 @@ def main(argv=None):
     with torch.inference_mode():
         cache = predict_views(model, frames, views, args.device, divisor,
                               args.batch_size, args.temperature)
-        run_tracking(average_views(cache, list(range(len(views))), method=args.ensemble))
+        warm_raw,_=run_tracking(average_views(cache, list(range(len(views))), method=args.ensemble))
+        refine_tracker_output(frames,warm_raw,post_h,post_c,args.heatmap_weight,args.cnn_weight)
         measurements = []
         for repeat in range(args.repeats):
             synchronize(args.device)
@@ -159,7 +175,9 @@ def main(argv=None):
             synchronize(args.device)
             stnet_ms = 1000 * (time.perf_counter() - start)
             raw, stats = run_tracking(prediction)
-            filtered = smooth_pixels(raw, args.filter)
+            tracker_raw=raw
+            raw,heatmap_delta,cnn_delta=refine_tracker_output(frames,raw,post_h,post_c,args.heatmap_weight,args.cnn_weight)
+            filtered = post_smooth(raw,args.median_window,args.gaussian_sigma)
             synchronize(args.device)
             total_ms = 1000 * (time.perf_counter() - start)
             # Separate STNet-only filter cost; never insert scoring into the combined timer.
@@ -182,12 +200,17 @@ def main(argv=None):
     configuration = dict(vars(args), medium_policy='state', template_refresh=0,
                          reset_velocity_scale=1., tau1=3., tau2=5.)
     report = dict(
-        schema=1, protocol='3ET test_aug full-100-frame STNet + KTCAL',
+        implementation_sha256={name: _sha256(Path(__file__).resolve().parents[1] / name) for name in ('scripts/evaluate_3et.py', 'ktcal_paper/image_refinement.py', 'models/local_refinement.py', 'models/STNet.py', 'ktcal_paper/offline_batch.py', 'ktcal_paper/offline_experiment.py', 'ktcal_paper/matching.py', 'ktcal_paper/combined_3et.py', 'ktcal_paper/evaluation_protocol.py')},
+        refinement_sha256=dict(heatmap=_sha256(args.heatmap_checkpoint),cnn=_sha256(args.cnn_checkpoint)),
+        refinement_parameters=sum(p.numel() for p in post_h.parameters())+sum(p.numel() for p in post_c.parameters()),
+        routing_scope='tracker routing before all-frame visual refinement; final low-tier outputs also receive image correction',
+        future_frames_used=True,
+        method='offline_image_refined_v1', schema=1, protocol='3ET offline full-100-frame STNet + KTCAL + image-conditioned local residual + median/Gaussian',
         config=configuration, stnet_config=config, h5_sha256=_sha256(h5),
         stnet_sha256=_sha256(args.stnet), matcher_sha256=_sha256(args.matcher),
         metrics=metrics, tracker_stats=stats, latency=measurements,
         median_ms_per_frame=float(np.median([row['ms_per_frame'] for row in measurements])),
-        latency_scope='warm H2D + all STNet views + soft decode + matching + KF + D2H + record filter; excludes disk/model loading/scoring/graph capture',
+        latency_scope='warm H2D + all STNet views + soft decode + matching + KF + D2H + ROI extraction + both image refiners + median/Gaussian smoothing; excludes disk/model loading/scoring/graph capture',
         validation_selected=True, final_holdout_used=False, labels_used_for_inference=False,
         environment=dict(torch=torch.__version__, numpy=np.__version__,
                          gpu=torch.cuda.get_device_name(device) if device.type == 'cuda' else None),
@@ -195,6 +218,7 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x') as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
+    np.savez_compressed(output.with_suffix('.npz'), stnet_raw=prediction, ktcal_raw=raw, tracker_raw=tracker_raw, heatmap_delta=heatmap_delta, cnn_delta=cnn_delta, labels=labels)
     print_summary(report, output)
     return report
 

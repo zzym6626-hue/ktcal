@@ -1,0 +1,63 @@
+.../root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  return self.fget.__get__(instance, owner)()
+.........
+----------------------------------------------------------------------
+Ran 12 tests in 0.086s
+
+OK
+/root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  return self.fget.__get__(instance, owner)()
+Loading complete. Warming up STNet and matcher...
+Repeat 1/3: P3=92.68%, 1.159 ms/frame
+Repeat 2/3: P3=92.68%, 1.149 ms/frame
+Repeat 3/3: P3=92.68%, 1.159 ms/frame
+
+3ET validation: 100-frame sequences
+Method                 Mean(px)        P3        P5       P10   ms/frame
+STNet                     1.629   90.31%   96.18%   99.25%      0.352
+KTCAL + image refine      1.438   92.68%   97.14%   99.30%      1.159
+Raw routes: KF 60.73%, medium 0.29%, reset/init 38.98%
+Low-tier STNet fusion calls: 0
+STNet is precomputed for every frame; KF route ratio is not a network skip ratio.
+Timing is warm 100-frame processing, divided by frame count; excludes disk/model loading.
+JSON report: local_run/3et_refined.json
+/root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  return self.fget.__get__(instance, owner)()
+{
+  "expected_report_sha256": "59715b6973aeacf2d365ea9459848132068ac8310a41a96cb7972b39941325b4",
+  "h5_sha256": "04ab5b392e250b79426bd6fc93b0f4464f000ed8ab38ac925ef8e500affffb7e",
+  "stnet_sha256": "594497e981f43b3113f14f2b928dd97e3d1ce73ec603b19e4e2982e8725a18e0",
+  "matcher_sha256": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+  "independent_metrics": {
+    "frames": 9300,
+    "mean_error_px": 1.438139943475737,
+    "median_error_px": 1.0632122943510114,
+    "p1": 0.46956989247311826,
+    "p3": 0.9267741935483871,
+    "p5": 0.9713978494623656,
+    "p10": 0.9930107526881721,
+    "p15": 0.9970967741935484
+  },
+  "tracker_stats": {
+    "tier1": 5648,
+    "tier2": 27,
+    "tier3": 3625,
+    "fusion_calls": 4,
+    "small_fusion_calls": 0,
+    "medium_rollbacks": 23,
+    "medium_refinements": 4,
+    "border_peaks": 490,
+    "frames": 9300,
+    "stnet_requests": 3652,
+    "global_predictions_precomputed": 9300
+  },
+  "low_global_invariance_max_error_px": 0.0,
+  "independent_torch_decoder": true,
+  "independent_pixel_metrics": true,
+  "independent_refinement_filter": true,
+  "routing_scope": "Raw tracker invariance; refined final outputs also use local event images",
+  "full_9300_frames": true,
+  "final_holdout_used": false,
+  "labels_used_for_inference": false,
+  "passed": true
+}

@@ -5,6 +5,10 @@
 /checkpoint_ktcal_*/
 *.pth
 *.pt
+!/weights/3et/stnet_best.pt
+!/weights/3et/matcher_best.pt
+!/weights/3et/local_heatmap.pt
+!/weights/3et/local_cnn.pt
 *.rknn
 *.bin
 *.npz

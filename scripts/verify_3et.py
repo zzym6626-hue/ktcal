@@ -43,6 +43,26 @@ def score_pixels(prediction, labels):
                    for threshold in (1, 3, 5, 10, 15)})
 
 
+def filter_refined_records(raw, median_window, sigma):
+    """Independent NumPy implementation of edge-padded median/Gaussian filtering."""
+    if median_window < 1 or median_window % 2 != 1 or not np.isfinite(sigma) or sigma <= 0:
+        raise ValueError('Invalid refinement filter')
+    radius = int(4 * sigma + .5)
+    offsets = np.arange(-radius, radius + 1, dtype=np.float64)
+    kernel = np.exp(-.5 * (offsets / sigma) ** 2)
+    kernel /= kernel.sum()
+    result = []
+    for record in np.asarray(raw, dtype=np.float64):
+        columns = []
+        for axis in range(2):
+            padded = np.pad(record[:, axis], median_window // 2, mode='edge')
+            windows = np.lib.stride_tricks.sliding_window_view(padded, median_window)
+            median = np.median(windows, axis=-1)
+            columns.append(np.convolve(np.pad(median, radius, mode='edge'), kernel, 'valid'))
+        result.append(np.column_stack(columns))
+    return np.stack(result)
+
+
 def validate_reproduction(expected, actual, expected_counts, actual_counts):
     validate_candidate_metrics(expected, actual, actual_counts)
     if (expected_counts != actual_counts
@@ -62,6 +82,7 @@ def main(argv=None):
     with Path(args.expected_report).open() as handle:
         expected = json.load(handle)
     config = expected['config']
+    refined = expected.get('method') == 'offline_image_refined_v1'
     h5, label_key, shape, _ = validate_validation_h5(config['h5'])
     if h5.name != 'test_aug.h5' or shape != (93, 100, 2, 60, 80):
         raise ValueError('Full validation only')
@@ -71,6 +92,14 @@ def main(argv=None):
         raise ValueError('STNet SHA mismatch')
     if _sha256(config['matcher']) != expected['matcher_sha256']:
         raise ValueError('Matcher SHA mismatch')
+    if refined:
+        for name in ('heatmap', 'cnn'):
+            if _sha256(config[name + '_checkpoint']) != expected['refinement_sha256'][name]:
+                raise ValueError(name + ' refinement SHA mismatch')
+        root = Path(__file__).resolve().parents[1]
+        for name, digest in expected['implementation_sha256'].items():
+            if _sha256(root / name) != digest:
+                raise ValueError('Implementation changed since evaluation: ' + name)
     device = config['device']
     torch.set_num_threads(4)
     model, _, divisor = load_stnet_checkpoint(config['stnet'], device)
@@ -131,7 +160,18 @@ def main(argv=None):
         for key, value in stats.items():
             if isinstance(value, int):
                 counts[key] = counts.get(key, 0) + value
-    metric = score_pixels(filter_records(np.concatenate(outputs), config['filter']), labels)
+    raw = np.concatenate(outputs)
+    if refined:
+        from ktcal_paper.image_refinement import load_heatmap, load_cnn, refine_tracker_output
+        heatmap = load_heatmap(config['heatmap_checkpoint'], device)
+        cnn = load_cnn(config['cnn_checkpoint'], device)
+        with torch.inference_mode():
+            raw, _, _ = refine_tracker_output(frames, raw, heatmap, cnn,
+                                              config['heatmap_weight'], config['cnn_weight'])
+        filtered = filter_refined_records(raw, config['median_window'], config['gaussian_sigma'])
+    else:
+        filtered = filter_records(raw, config['filter'])
+    metric = score_pixels(filtered, labels)
     validate_reproduction(expected['metrics']['ktcal'], metric, expected['tracker_stats'], counts)
     report = dict(
         expected_report_sha256=_sha256(args.expected_report), h5_sha256=expected['h5_sha256'],
@@ -139,6 +179,8 @@ def main(argv=None):
         independent_metrics=metric, tracker_stats=counts,
         low_global_invariance_max_error_px=invariance_max,
         independent_torch_decoder=True, independent_pixel_metrics=True,
+        independent_refinement_filter=refined,
+        routing_scope='Raw tracker invariance; refined final outputs also use local event images',
         full_9300_frames=True, final_holdout_used=False, labels_used_for_inference=False, passed=True,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
