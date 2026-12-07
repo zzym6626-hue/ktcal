@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "checkpoint": "best.pt",
+  "selection_metric": "soft_expectation_ma11_80x60_p3_all_valid_steps",
+  "checkpoint_sha256": "4cdf0bf33b86521276f97d839c48f8469f21226a47ef8981cae4c2245c6fabd0",
+  "best_epoch": 20,
+  "best_validation_error_px": 1.8312113712801408,
+  "best_validation_p3": 0.82953125,
+  "epochs_completed": 20,
+  "train_chunks": 256,
+  "validation_chunks": 64,
+  "holdout_used_for_model_selection": false
+}

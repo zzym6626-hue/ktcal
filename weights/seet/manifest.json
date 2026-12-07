@@ -1,0 +1,13 @@
+{
+  "dataset": "SEET",
+  "source": "Fine-tuned from the included 3ET weights",
+  "checkpoint_selection": "Official training file only: 256 training sequences and 64 internal validation sequences",
+  "test_used_for_training_or_selection": false,
+  "weights": {
+    "local_cnn.pt": "7ec14dce673c09f9b93c5523b4a30f732a3b29c4824b391b644f0b2800222cd0",
+    "local_heatmap.pt": "e8228ea0aa36b021da285e916b9885fc3660e299315eadedb07724e67d37c69c",
+    "matcher_best.pt": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+    "stnet_best.pt": "3b0d8b4594d0d94b4f188551147e3f8602d4ce9598ef7e822e97872e4a963008"
+  },
+  "reference": "results/seet/reference.json"
+}

@@ -1,0 +1,9 @@
+{
+  "packed_sha256": "96ceb4c871946985702abcc8b2230d3e422566ecd865d338b8fed45e9091a239",
+  "test_sha256": "7fb32e19a9c5bcb6fbfb941e83abb7ef1c2a86a7601d1b606d80d13a958444d8",
+  "train_sequences": 320,
+  "test_sequences": 40,
+  "exact_sequence_overlap_train_test": 0,
+  "exact_sequence_overlap_train_validation": 0,
+  "recording_ids_available": false
+}

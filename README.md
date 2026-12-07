@@ -16,6 +16,10 @@ pip install -r requirements-ktcal.txt
 
 Place `test_aug.h5` in `data/3et/`. Pretrained weights are included in `weights/3et/`.
 
+SEET: [processed data (Baidu; code: nckr)](https://pan.baidu.com/s/1-Aqv_NkDaXMp-zg805egVQ?pwd=nckr).
+
+Place SEET `test_3et.h5` in `data/seet/`. SEET weights are included in `weights/seet/`.
+
 ### Testing
 
 From the repository root:
@@ -30,6 +34,18 @@ To use another data path or output file:
 
 ```bash
 python -m scripts.evaluate_3et --h5 /path/to/test_aug.h5 --output local_run/3et_val_2.json
+```
+
+SEET:
+
+```bash
+python -m scripts.evaluate_seet
+```
+
+Results are saved to `local_run/seet_test.json`. To use another path:
+
+```bash
+python -m scripts.evaluate_seet --h5 /path/to/test_3et.h5 --output local_run/seet_test_2.json
 ```
 
 ### Verification

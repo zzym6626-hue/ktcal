@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "frames": 4000,
+    "mean_error_px": 2.1558018245712445,
+    "median_error_px": 1.8295970890735582,
+    "p1": 0.21275,
+    "p3": 0.759,
+    "p5": 0.964,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "finetuned": {
+    "frames": 4000,
+    "mean_error_px": 1.2085165789710388,
+    "median_error_px": 0.9691331103941759,
+    "p1": 0.5135,
+    "p3": 0.958,
+    "p5": 1.0,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "p3_gain_percentage_points": 19.899999999999995,
+  "median_ms_per_frame": 1.178350681439042,
+  "backbone_training": {
+    "status": "complete",
+    "checkpoint": "best.pt",
+    "selection_metric": "soft_expectation_ma11_80x60_p3_all_valid_steps",
+    "checkpoint_sha256": "4cdf0bf33b86521276f97d839c48f8469f21226a47ef8981cae4c2245c6fabd0",
+    "best_epoch": 20,
+    "best_validation_error_px": 1.8312113712801408,
+    "best_validation_p3": 0.82953125,
+    "epochs_completed": 20,
+    "train_chunks": 256,
+    "validation_chunks": 64,
+    "holdout_used_for_model_selection": false
+  },
+  "refiner_selection": {
+    "epoch": 1,
+    "validation": {
+      "frames": 6400,
+      "mean_error_px": 1.473783169981797,
+      "median_error_px": 0.9173585508435343,
+      "p1": 0.5434375,
+      "p3": 0.91046875,
+      "p5": 0.96328125,
+      "p10": 0.99125,
+      "p15": 0.993125
+    },
+    "adapted_refiners": true
+  },
+  "test_used_for_gradient_or_selection": false,
+  "scoring": "Euclidean error on 80x60 grid, strict <3/<5/<10 pixels, all 4000 frames retained",
+  "weight_sha256": {
+    "stnet_best.pt": "3b0d8b4594d0d94b4f188551147e3f8602d4ce9598ef7e822e97872e4a963008",
+    "matcher_best.pt": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+    "local_heatmap.pt": "e8228ea0aa36b021da285e916b9885fc3660e299315eadedb07724e67d37c69c",
+    "local_cnn.pt": "7ec14dce673c09f9b93c5523b4a30f732a3b29c4824b391b644f0b2800222cd0"
+  }
+}

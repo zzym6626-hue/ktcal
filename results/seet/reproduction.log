@@ -1,0 +1,17 @@
+nohup: ignoring input
+Loading complete. Warming up STNet and matcher...
+Repeat 1/3: P3=95.80%, 1.203 ms/frame
+Repeat 2/3: P3=95.80%, 1.218 ms/frame
+Repeat 3/3: P3=95.80%, 1.195 ms/frame
+
+SEET: 100-frame sequences
+Method                 Mean(px)        P3        P5       P10   ms/frame
+STNet                     1.583   87.92%   99.10%  100.00%      0.349
+KTCAL + image refine      1.209   95.80%  100.00%  100.00%      1.203
+Raw routes: KF 47.27%, medium 0.25%, reset/init 52.48%
+Low-tier STNet fusion calls: 0
+STNet is precomputed for every frame; KF route ratio is not a network skip ratio.
+Timing is warm 100-frame processing, divided by frame count; excludes disk/model loading.
+JSON report: local_run/seet_publish.json
+/root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  return self.fget.__get__(instance, owner)()

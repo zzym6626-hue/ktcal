@@ -9,6 +9,10 @@
 !/weights/3et/matcher_best.pt
 !/weights/3et/local_heatmap.pt
 !/weights/3et/local_cnn.pt
+!/weights/seet/stnet_best.pt
+!/weights/seet/matcher_best.pt
+!/weights/seet/local_heatmap.pt
+!/weights/seet/local_cnn.pt
 *.rknn
 *.bin
 *.npz
