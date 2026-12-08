@@ -1,0 +1,16 @@
+{
+  "ready": true,
+  "source_hashes_verified": true,
+  "all_split_metrics_verified": true,
+  "documentation_links_verified": true,
+  "full_suite": {
+    "run": 208,
+    "passed": 200,
+    "skipped": 8
+  },
+  "historical_budget_test_p3": 0.958,
+  "threshold_accuracy_matches": true,
+  "reference_weights_replaced": false,
+  "strict_bitwise_model_reproduction": false,
+  "mode": "fixed_historical_refiner_epoch_budget"
+}

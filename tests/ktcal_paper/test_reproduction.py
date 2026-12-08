@@ -46,6 +46,14 @@ class ReproductionTests(unittest.TestCase):
         self.assertNotIn('test_h5', [a.dest for a in actions])
         self.assertNotIn('val_h5', [a.dest for a in actions])
 
+    def test_seet_historical_epoch_budget_is_explicit(self):
+        args = ['--train-h5', 'train.h5', '--output', 'new_run']
+        self.assertEqual(r.build_parser('seet').parse_args(args).refiner_epochs, 8)
+        self.assertEqual(r.build_parser('seet').parse_args(
+            args + ['--refiner-epochs', '1']).refiner_epochs, 1)
+        with self.assertRaisesRegex(ValueError, 'Refiner epochs must be positive'):
+            r.run('seet', args + ['--refiner-epochs', '0'])
+
     def test_prediction_cache_preserves_subpixel_tracker_precision(self):
         # Kalman coordinates need not be exactly representable in float32.
         tracked = np.array([[[31.123456789, 24.987654321],
@@ -233,6 +241,8 @@ class ReproductionTests(unittest.TestCase):
                         '--initial-weights', str(ROOT / 'weights/3et'), '--device', 'cpu']
                 if dataset == '3et':
                     args += ['--val-h5', str(root / 'val.h5')]
+                else:
+                    args += ['--refiner-epochs', '1']
                 with patch.object(r, 'check_h5', side_effect=lambda path, n: Path(path).resolve()), \
                      patch.object(r, 'train_stnet_3et', side_effect=backbone), \
                      patch.object(r, 'fit_3et_head', side_effect=single), \
@@ -241,6 +251,11 @@ class ReproductionTests(unittest.TestCase):
                      contextlib.redirect_stdout(io.StringIO()):
                     weights = r.run(dataset, args)
                 self.assertEqual(len(list(weights.glob('*.pt'))), 4)
+                if dataset == 'seet':
+                    recipe = json.loads((root / dataset / 'recipe.json').read_text())
+                    self.assertEqual(recipe['args']['refiner_epochs'], 1)
+                    history = json.loads((root / dataset / 'heads/history.json').read_text())
+                    self.assertEqual(history[-1]['epoch'], 1)
                 r.load_stnet_checkpoint(weights / 'stnet_best.pt', 'cpu')
                 r.load_matcher_checkpoint(weights / 'matcher_best.pt', 'cpu')
                 load_heatmap(weights / 'local_heatmap.pt', 'cpu')

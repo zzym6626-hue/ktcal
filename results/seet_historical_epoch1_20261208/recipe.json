@@ -1,0 +1,31 @@
+{
+  "dataset": "seet",
+  "args": {
+    "train_h5": "/root/autodl-tmp/ktcal_seet_github_retrain_20261208/train_3et_lossless.h5",
+    "refiner_epochs": 1,
+    "initial_weights": "weights/3et",
+    "output": "/root/autodl-tmp/seet_historical_cli_20261208/training",
+    "device": "cuda"
+  },
+  "seed": 42,
+  "training_sha256": "8b862b639e719673f9ecaf6a4c91c92483d118b5231125a7c3da45c26607ea34",
+  "validation_sha256": null,
+  "initial_sha256": {
+    "stnet_best.pt": "594497e981f43b3113f14f2b928dd97e3d1ce73ec603b19e4e2982e8725a18e0",
+    "matcher_best.pt": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+    "local_heatmap.pt": "23ef39047043df6b31c9de394b2fb37d11d022acac0f47102de9169c54ff2368",
+    "local_cnn.pt": "f6216bd7d3cd54826d1b2344e9abb5e24c32ac86c43dd19bfee5eebea6a140a3"
+  },
+  "python": "3.8.20",
+  "torch": "2.1.0+cu121",
+  "numpy": "1.24.1",
+  "implementation_sha256": {
+    "ktcal_paper/reproduction.py": "46f1018efee8bed9db4e748a9487561df387d2a5d60adb4e6d6747d7bd042d12",
+    "ktcal_paper/stnet_sequence.py": "ccaf9a71f4e6e2b56781cf02c5207df938f457931328f6d5f05afefcc0a2dde2",
+    "models/local_refinement.py": "c33fc49ae8870a140cf5f3d5952d5e7c8ba7795ea5db08785908b54ebab9e1c6",
+    "models/STNet.py": "04ec2f5435047e0e3ef4a204385002f9129fcb109909fbf0d1b6c239a4f17541",
+    "ktcal_paper/offline_experiment.py": "fd53efb2e93627f5cccfd5b0abb88e813c5ef4d49d52b48c8ccac4e6b8d282ba"
+  },
+  "external_test_read": false,
+  "scope": "adaptation from released STNet/matcher; not backbone training from scratch"
+}

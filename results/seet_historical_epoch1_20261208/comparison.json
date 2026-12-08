@@ -1,0 +1,66 @@
+{
+  "published_base_commit": "469493f0368ce4d10a518d440c1a1061b0e95041",
+  "mode": "fixed_historical_refiner_epoch_budget",
+  "backbone_epochs": 20,
+  "refiner_epochs": 1,
+  "selected_backbone_epoch": 20,
+  "selected_refiner_epoch": 1,
+  "initialization": "Provided 3ET pretrained STNet/matcher and image heads",
+  "seed": 42,
+  "full_public_entrypoint_training_completed": true,
+  "refiner_epoch_budget_fixed_from_historical_record": true,
+  "eight_epoch_validation_reselection": false,
+  "official_test_used_for_gradient_or_checkpoint_selection": false,
+  "reference_test_metrics": {
+    "frames": 4000,
+    "mean_error_px": 1.2085165789710388,
+    "median_error_px": 0.9691331103941759,
+    "p1": 0.5135,
+    "p3": 0.958,
+    "p5": 1.0,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "retrained_test_metrics": {
+    "frames": 4000,
+    "mean_error_px": 1.2085002603503059,
+    "median_error_px": 0.9690424421982089,
+    "p1": 0.51375,
+    "p3": 0.958,
+    "p5": 1.0,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "test_median_ms_per_frame": 1.2006481662392616,
+  "threshold_accuracy_matches": {
+    "p3": true,
+    "p5": true,
+    "p10": true
+  },
+  "mean_error_difference_px": -1.631862073292467e-05,
+  "independent_verification": {
+    "test": true,
+    "train": true,
+    "validation": true
+  },
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 5.4873526096343994e-05
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 5.356967449188232e-06
+    }
+  },
+  "bitwise_model_parameters_identical": false,
+  "conclusion": "The documented historical 20+1 checkpoint budget recovers released threshold accuracy. This is distinct from rerunning an eight-epoch validation selection, which selected epoch8 and obtained 93.475%. The held-out test has been repeatedly evaluated during this reproduction work, so this is a recipe replay, not a new untouched benchmark."
+}

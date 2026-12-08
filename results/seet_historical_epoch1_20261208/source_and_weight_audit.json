@@ -1,0 +1,35 @@
+{
+  "source_commit": "f3cd899d485741b2d08f3015b062a8df1cba8ea6",
+  "github_training_code_unmodified": false,
+  "published_base_commit": "469493f0368ce4d10a518d440c1a1061b0e95041",
+  "correction": "Preserve float64 tracker caches and expose a fixed historical refiner epoch budget",
+  "changed_sources": {
+    "ktcal_paper/reproduction.py": {
+      "base_sha256": "bad5222447623d527d3986ba3beecbf95b86e3f8e372d27202b70c6b5188c15d",
+      "corrected_sha256": "46f1018efee8bed9db4e748a9487561df387d2a5d60adb4e6d6747d7bd042d12"
+    },
+    "tests/ktcal_paper/test_reproduction.py": {
+      "base_sha256": "93fb96a72ab323e925628f077cbac662a386cdd36eacb9c29f0934b26af3c805",
+      "corrected_sha256": "d3d060d7e589f89ca24c1f719f31599d30cbb4ee3663c6a75d5aad05396164c8"
+    }
+  },
+  "repository_files_verified": 382,
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 5.4873526096343994e-05
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 5.356967449188232e-06
+    }
+  }
+}

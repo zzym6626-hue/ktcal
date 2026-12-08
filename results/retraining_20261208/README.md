@@ -4,6 +4,8 @@ These are completed training runs, followed by evaluation of their newly produce
 
 Environment: Ubuntu 22.04, Python 3.8.20, PyTorch 2.1.0+cu121, NumPy 1.24.1, SciPy 1.10.1, h5py 3.11.0, RTX 3090, four Torch CPU threads, seed 42. Commands and initialization files are documented in [TRAINING.md](../../TRAINING.md).
 
+A later explicit [historical one-epoch head-budget replay](../seet_historical_epoch1_20261208/README.md) recovered test P3 95.80%, P5/P10 100%. The records below remain the results of eight-epoch reselection and its precision audit.
+
 ## Actual test results
 
 | Run | Scored frames | P3 | P5 | P10 | Mean error (px) | ms/frame |
@@ -14,7 +16,7 @@ Environment: Ubuntu 22.04, Python 3.8.20, PyTorch 2.1.0+cu121, NumPy 1.24.1, Sci
 | SEET unmodified GitHub rerun | 4,000 | 93.1750% | 99.5750% | 100.0000% | 1.269760 | 1.214267 |
 | SEET precision-corrected rerun | 4,000 | 93.4750% | 99.5750% | 100.0000% | 1.254388 | 1.193750 |
 
-**The SEET retraining did not recover the released model's 95.80% test P3.** The corrected rerun obtained 93.475%, 2.325 percentage points lower. The 3ET rerun was 0.1144 percentage points below its released model. These measurements establish that the commands complete and quantify their differences; they do not guarantee identical scores, selected epochs or checkpoint tensors. Bundled reference weights have not been replaced with the rerun weights.
+**The eight-epoch SEET validation reselection below did not recover the released model's 95.80% test P3.** The corrected rerun obtained 93.475%, 2.325 percentage points lower. The 3ET rerun was 0.1144 percentage points below its released model. These measurements establish that the commands complete and quantify their differences; they do not guarantee identical scores, selected epochs or checkpoint tensors. Bundled reference weights have not been replaced with the rerun weights.
 
 For 3ET, only repeated tail padding is excluded: 8,740 real evaluation frames remain. Both processed evaluation containers contain the same recordings, and those recordings previously participated in head/configuration selection. This is not a new independent generalization test.
 

@@ -1,0 +1,16 @@
+{
+  "dataset": "seet",
+  "files": {
+    "local_heatmap.pt": "50a0619b30a9f8e997260f638cfb2b02e58fe45bfc4a9b0ac8386f3eee360d23",
+    "local_cnn.pt": "b551c8b5a3de8e828440d03996101ae92dbcd3f09956de9d4537ceba32574e14",
+    "stnet_best.pt": "497984d3467fcf99eadcd8803638bbc2bf58064581f92aa40238ad6ef3cc05b3",
+    "matcher_best.pt": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f"
+  },
+  "source_recipe": "../recipe.json",
+  "final_filter": {
+    "heatmap_weight": 0.5,
+    "cnn_weight": 0.25,
+    "median_window": 15,
+    "gaussian_sigma": 2
+  }
+}

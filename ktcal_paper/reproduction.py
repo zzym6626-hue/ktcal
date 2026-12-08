@@ -260,6 +260,9 @@ def build_parser(dataset):
     parser.add_argument('--train-h5', required=True)
     if dataset == '3et':
         parser.add_argument('--val-h5', required=True)
+    else:
+        parser.add_argument('--refiner-epochs', type=int, default=8,
+                            help='Joint image-head epochs; use 1 to replay the historical published checkpoint budget')
     parser.add_argument('--initial-weights', default='weights/3et')
     parser.add_argument('--output', required=True, help='New experiment directory; never overwrites an existing run')
     parser.add_argument('--device', default='cuda')
@@ -268,6 +271,8 @@ def build_parser(dataset):
 
 def run(dataset, argv=None):
     args = build_parser(dataset).parse_args(argv)
+    if dataset == 'seet' and args.refiner_epochs < 1:
+        raise ValueError('Refiner epochs must be positive')
     torch.set_num_threads(4)
     # Historical image-head scripts were separate processes with these defaults.
     torch.backends.cudnn.benchmark = False
@@ -341,7 +346,7 @@ def run(dataset, argv=None):
         c = load_cnn(initial / 'local_cnn.pt', args.device)
         target = torch.from_numpy((tr['labels'] * SCALE - centers).reshape(-1, 2)).float()
         fit_seet_heads(trainpatch, target, valpatch, va['predicted'], va['labels'] * SCALE,
-                       h, c, output / 'heads', args.device)
+                       h, c, output / 'heads', args.device, epochs=args.refiner_epochs)
         for name in ('local_heatmap.pt', 'local_cnn.pt'):
             shutil.copy2(output / 'heads' / name, weights / name)
         checkpoint = torch.load(backbone, map_location='cpu', weights_only=False)

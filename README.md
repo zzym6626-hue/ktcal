@@ -59,10 +59,10 @@ python -m scripts.evaluate_seet --h5 /path/to/test_3et.h5 --output local_run/see
 
 ```bash
 python -m scripts.reproduce_3et --train-h5 data/3et/train_aug.h5 --val-h5 data/3et/test_aug.h5 --output local_run/train_3et
-python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --output local_run/train_seet
+python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --refiner-epochs 1 --output local_run/train_seet
 ```
 
-Training starts from the included 3ET weights. Testing defaults to the included dataset-specific weights; to test your newly trained weights, use the four checkpoint paths shown in [TRAINING.md](TRAINING.md). Use a new output path for each run.
+Training starts from the included 3ET weights. The SEET command replays the historical one-epoch image-head budget; see [matched SEET reproduction](results/seet_historical_epoch1_20261208/README.md). Testing defaults to the included dataset-specific weights; to test your newly trained weights, use the four checkpoint paths shown in [TRAINING.md](TRAINING.md). Use a new output path for each run.
 
 See [GPU reproduction records](results/retraining_20261208/README.md) for measured results and differences from the published scores. Timing depends on the hardware.
 

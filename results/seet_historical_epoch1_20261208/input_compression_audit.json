@@ -1,0 +1,31 @@
+{
+  "source_file_sha256": "bbd5f2a85e40d5b56cfefb6b187fc07abc5163e56d85c4c63d3e75e39ea5d21c",
+  "compressed_file_sha256": "8b862b639e719673f9ecaf6a4c91c92483d118b5231125a7c3da45c26607ea34",
+  "original_bytes": 1363998424,
+  "compressed_bytes": 29328894,
+  "arrays": {
+    "frames": {
+      "shape": [
+        320,
+        100,
+        2,
+        60,
+        80
+      ],
+      "dtype": "float32",
+      "array_sha256": "a9f71f5244f7638c1dcaa3e5916daf910e99e1ec970a0285ef02eed713564510"
+    },
+    "label": {
+      "shape": [
+        320,
+        100,
+        2
+      ],
+      "dtype": "float32",
+      "array_sha256": "4109817351103474065687bca3bf5ebc6e562ad21d6e343d4e35c42f6f2cb741"
+    }
+  },
+  "bitwise_array_preserving": true,
+  "sequence_order_preserved": true,
+  "note": "Only HDF5 storage compression changes. No normalization, augmentation or split changes."
+}

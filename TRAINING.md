@@ -1,6 +1,6 @@
 # Reproduce the released 3ET and SEET adaptation
 
-These commands implement the adaptation recipes for the included weights. Full GPU reruns are recorded in [GPU retraining records](results/retraining_20261208/README.md); the SEET rerun did not recover the released model's test accuracy. They start from the included pretrained STNet and matcher in `weights/3et/`; they do not train that original backbone from scratch. SEET additionally starts from the two included 3ET image heads.
+These commands implement the adaptation recipes for the included weights. Full GPU reruns are recorded in [GPU retraining records](results/retraining_20261208/README.md); the eight-epoch SEET reselection and the matched historical-budget replay are reported separately in [matched SEET reproduction](results/seet_historical_epoch1_20261208/README.md). They start from the included pretrained STNet and matcher in `weights/3et/`; they do not train that original backbone from scratch. SEET additionally starts from the two included 3ET image heads.
 
 **3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained for comparison with the published weights; current evaluation excludes padding and scores all 8740 real frames. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
 
@@ -62,13 +62,15 @@ The final blend and filter are fixed to the published configuration: raw tracker
 ## SEET: fine-tune the backbone and both heads
 
 ```bash
-python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --output local_run/train_seet
+python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --refiner-epochs 1 --output local_run/train_seet
 ```
 
 There is deliberately no test-file argument in this training entry point. The original training file is split by stored sequence index: **0–255 for gradients**, **256–319 for checkpoint selection**, without shuffling or modifying the official 40-sequence test set. These processed files have no recording/subject IDs, so the internal split is not claimed to be subject-disjoint.
 
 1. Fine-tune STNet from `weights/3et/stnet_best.pt`: attention readout, bidirectional temporal3×1×1, window100, batch8, AdamW 5e−5 → 5e−6 cosine, weight decay1e−4, Gaussian SimDR loss sigma1, no teacher distillation, clip5, 20 epochs, patience6. Select using soft-expectation + MA11 validation P3, then lower mean error on ties. Historical best: epoch20.
-2. Produce unsmoothed 10-view STNet + KTCAL tracker centers on the internal train/validation files. Fine-tune the included 3ET heatmap/CNN jointly for 8 epochs, AdamW1e−4, weight decay1e−3, batch256 with `torch.randperm`, clip5. Loss: Smooth-L1(.5 heatmap + .25 CNN, target offset) + .005(mean heatmap² + mean CNN²). The original legacy NumPy jitter stream and Torch initialization/order are retained. Select P3 after median15 + Gaussian2; use lower mean error on exact P3 ties. Historical best: epoch1. The initial heads remain a fallback if no epoch improves validation.
+2. Produce unsmoothed 10-view STNet + KTCAL tracker centers on the internal train/validation files. Fine-tune the included 3ET heatmap/CNN jointly for the chosen `--refiner-epochs` budget (1 in the command above, 8 by default), AdamW1e−4, weight decay1e−3, batch256 with `torch.randperm`, clip5. Loss: Smooth-L1(.5 heatmap + .25 CNN, target offset) + .005(mean heatmap² + mean CNN²). The original legacy NumPy jitter stream and Torch initialization/order are retained. Select P3 after median15 + Gaussian2; use lower mean error on exact P3 ties. Historical best: epoch1. The initial heads remain a fallback if no epoch improves validation.
+
+The historical run trained the heads for eight epochs and selected epoch 1. The command above fixes the previously documented one-epoch checkpoint budget, while retaining the internal-validation baseline fallback; it does not repeat the eight-epoch selection experiment. To rerun that separate experiment, use `--refiner-epochs 8` and a new output directory. Both outcomes are preserved in the records.
 
 The matcher, view settings, blend weights and final smoothing remain fixed. Each head receives the same raw tracker center; they are not applied sequentially. To use newly reproduced 3ET heads as SEET initialization, pass `--initial-weights local_run/train_3et/weights`; the historical SEET run used the included `weights/3et/` files.
 
@@ -80,7 +82,7 @@ python -m scripts.evaluate_seet --h5 data/seet/test_3et.h5 --stnet local_run/tra
 
 The published 4000-frame test result is P3 **95.80%**, P5/P10 **100%**, mean **1.20852 px**. The official SEET test labels were not used for gradient training or checkpoint selection.
 
-The completed precision-corrected GPU rerun selected backbone epoch 20 and head epoch 8, producing test P3 **93.475%**, P5 **99.575%**, P10 **100%**, mean **1.254388 px**, and **1.193750 ms/frame** on the RTX 3090. This does **not** reproduce the historical 95.80% score exactly. The tracker prediction cache preserves float64 Kalman coordinates through perturbation and target construction, as the historical code did; cropping still converts centers to float32. Both the initial unmodified run and the corrected run are retained in the [retraining records](results/retraining_20261208/README.md).
+The completed precision-corrected eight-epoch reselection run selected backbone epoch 20 and head epoch 8, producing test P3 **93.475%**, P5 **99.575%**, P10 **100%**, mean **1.254388 px**, and **1.193750 ms/frame** on the RTX 3090. This does **not** reproduce the historical 95.80% score exactly. The tracker prediction cache preserves float64 Kalman coordinates through perturbation and target construction, as the historical code did; cropping still converts centers to float32. Both the initial unmodified run and the corrected run are retained in the [retraining records](results/retraining_20261208/README.md).
 
 ## Outputs and verification
 
@@ -103,6 +105,6 @@ The reproduction tests compare CPU parameter updates, losses and selection metri
 
 Board-build checks in the full suite additionally need GNU make and a C++ compiler; those checks are skipped when the tools are unavailable. Model export checks may require the optional ONNX packages.
 
-Full GPU training has now been executed for both datasets. The 3ET run used the unmodified base commit and obtained test P3 **93.1808%**, mean **1.406613 px**, and **1.247075 ms/frame**, versus released-weight P3 **93.2952%**. SEET was run before and after the tracker-cache precision correction; its remaining test gap is documented above. The correction leaves the 3ET STNet-only cache path unchanged. The full regression suite ran 207 tests: 199 passed and 8 optional checks were skipped. See [GPU retraining records](results/retraining_20261208/README.md) for actual histories, hashes, verification scope, training-file statistics and all measured differences.
+Full GPU training has now been executed for both datasets. The 3ET run used the unmodified base commit and obtained test P3 **93.1808%**, mean **1.406613 px**, and **1.247075 ms/frame**, versus released-weight P3 **93.2952%**. Eight-epoch SEET reselection was run before and after the tracker-cache precision correction; its test gap is documented above. A subsequent explicit historical one-epoch head-budget replay recovered P3 95.80%, P5/P10 100%; see the separate matched-reproduction record. The correction leaves the 3ET STNet-only cache path unchanged. The full regression suite ran 208 tests: 200 passed and 8 optional checks were skipped. See [GPU retraining records](results/retraining_20261208/README.md) for actual histories, hashes, verification scope, training-file statistics and all measured differences.
 
 These recipes do not guarantee byte-identical tensors, identical selected epochs or published accuracy on each rerun. Default evaluation loads the bundled reference weights; the four-checkpoint commands above load the newly trained weights. Preserve that distinction when reporting results. The fixed smoothing uses future context; reported timing is warm sequence processing per frame, not single-frame response latency.
