@@ -12,6 +12,7 @@ from ktcal_paper.combined_3et import (
     _sha256, load_matcher_checkpoint, load_stnet_checkpoint, validate_validation_h5,
 )
 from ktcal_paper.offline_batch import OfflineBatchTracker
+from ktcal_paper.processed_3et import METHOD, load_processed_3et
 from ktcal_paper.offline_experiment import spatial_view, undo_view, validate_candidate_metrics
 
 
@@ -63,11 +64,11 @@ def filter_refined_records(raw, median_window, sigma):
     return np.stack(result)
 
 
-def validate_reproduction(expected, actual, expected_counts, actual_counts):
+def validate_reproduction(expected, actual, expected_counts, actual_counts, processed_frames=None):
     validate_candidate_metrics(expected, actual, actual_counts)
     if (expected_counts != actual_counts
             or sum(actual_counts['tier%d' % tier] for tier in (1, 2, 3)) != actual_counts['frames']
-            or actual_counts['frames'] != actual['frames']):
+            or actual_counts['frames'] != (actual['frames'] if processed_frames is None else processed_frames)):
         raise ValueError('Independent tracker count mismatch')
 
 
@@ -82,10 +83,17 @@ def main(argv=None):
     with Path(args.expected_report).open() as handle:
         expected = json.load(handle)
     config = expected['config']
-    refined = expected.get('method') == 'offline_image_refined_v1'
-    h5, label_key, shape, _ = validate_validation_h5(config['h5'])
-    if h5.name != 'test_aug.h5' or shape != (93, 100, 2, 60, 80):
-        raise ValueError('Full validation only')
+    padding_aware = expected.get('method') == METHOD
+    refined = expected.get('method') in ('offline_image_refined_v1', METHOD)
+    if padding_aware:
+        h5, frame_array, norm_labels, real_mask, data_protocol = load_processed_3et(config['h5'])
+        if (expected['processed_frames'] != real_mask.size or expected['scored_frames'] != real_mask.sum()
+                or expected['data_protocol'] != data_protocol):
+            raise ValueError('Scoring mask/protocol mismatch')
+    else:
+        h5, label_key, shape, _ = validate_validation_h5(config['h5'])
+        if h5.name != 'test_aug.h5' or shape != (93, 100, 2, 60, 80):
+            raise ValueError('Legacy full validation only')
     if _sha256(h5) != expected['h5_sha256']:
         raise ValueError('HDF5 SHA mismatch')
     if _sha256(config['stnet']) != expected['stnet_sha256']:
@@ -104,9 +112,14 @@ def main(argv=None):
     torch.set_num_threads(4)
     model, _, divisor = load_stnet_checkpoint(config['stnet'], device)
     matcher, _ = load_matcher_checkpoint(config['matcher'], device)
-    with h5py.File(h5, 'r') as handle:
-        frames = torch.from_numpy(handle['frames'][:].astype(np.float32))
-        labels = handle[label_key][:, :, :2].astype(np.float64) * [80., 60.]
+    if padding_aware:
+        frames = torch.from_numpy(frame_array)
+        labels = norm_labels.astype(np.float64) * [80., 60.]
+    else:
+        with h5py.File(h5, 'r') as handle:
+            frames = torch.from_numpy(handle['frames'][:].astype(np.float32))
+            labels = handle[label_key][:, :, :2].astype(np.float64) * [80., 60.]
+        real_mask = np.ones(labels.shape[:2], dtype=bool)
     views = [tuple(map(int, item.split(':'))) for item in config['views'].split(',')]
     predictions = [[] for _ in views]
     with torch.inference_mode():
@@ -171,8 +184,9 @@ def main(argv=None):
         filtered = filter_refined_records(raw, config['median_window'], config['gaussian_sigma'])
     else:
         filtered = filter_records(raw, config['filter'])
-    metric = score_pixels(filtered, labels)
-    validate_reproduction(expected['metrics']['ktcal'], metric, expected['tracker_stats'], counts)
+    metric = score_pixels(filtered[real_mask], labels[real_mask])
+    validate_reproduction(expected['metrics']['ktcal'], metric, expected['tracker_stats'], counts,
+                         processed_frames=real_mask.size if padding_aware else None)
     report = dict(
         expected_report_sha256=_sha256(args.expected_report), h5_sha256=expected['h5_sha256'],
         stnet_sha256=expected['stnet_sha256'], matcher_sha256=expected['matcher_sha256'],
@@ -181,7 +195,8 @@ def main(argv=None):
         independent_torch_decoder=True, independent_pixel_metrics=True,
         independent_refinement_filter=refined,
         routing_scope='Raw tracker invariance; refined final outputs also use local event images',
-        full_9300_frames=True, final_holdout_used=False, labels_used_for_inference=False, passed=True,
+        processed_frames=int(real_mask.size), scored_frames=int(real_mask.sum()),
+        padding_aware=padding_aware, independent_holdout=False, labels_used_for_inference=False, passed=True,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x') as handle:

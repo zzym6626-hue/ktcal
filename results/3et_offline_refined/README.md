@@ -1,5 +1,7 @@
 # Offline image-refined 3ET release
 
+**Protocol correction:** these historical scores/selection histories include repeated padding. The two 3ET HDF5 packings contain the same recordings, not independent splits. See [the corrected evaluation protocol](../../EVALUATION_3ET.md). Legacy `holdout_used` metadata refers to a filename restriction and does not establish independence.
+
 The default command is `python -m scripts.evaluate_3et --device cuda --output local_run/3et_refined.json`.
 It evaluates every point in the same 93x100 validation artifact as the earlier release.
 

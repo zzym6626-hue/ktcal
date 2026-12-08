@@ -1,5 +1,7 @@
 # Training and selection provenance
 
+**Protocol correction:** these historical scores/selection histories include repeated padding. The two 3ET HDF5 packings contain the same recordings, not independent splits. See [the corrected evaluation protocol](../../../EVALUATION_3ET.md). Legacy `holdout_used` metadata refers to a filename restriction and does not establish independence.
+
 The inference code is the clean, portable implementation in `models/local_refinement.py`, `ktcal_paper/image_refinement.py`, and `scripts/evaluate_3et.py`.
 The two `*_training_original.py` files here are historical experiment snapshots with original machine paths, not a portable training CLI. They are not imported by production inference.
 

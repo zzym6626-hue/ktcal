@@ -28,13 +28,15 @@ From the repository root:
 python -m scripts.evaluate_3et
 ```
 
-Prints P3/P5/P10, mean pixel error and ms/frame. Results are saved to `local_run/3et_val.json`.
+Prints P3/P5/P10, mean pixel error and ms/frame on 8,740 real frames, excluding repeated padding. Results are saved to `local_run/3et_eval.json`.
 
 To use another data path or output file:
 
 ```bash
 python -m scripts.evaluate_3et --h5 /path/to/test_aug.h5 --output local_run/3et_val_2.json
 ```
+
+`test_200_200.h5` is also supported via `--h5`. Both files contain the same recordings. See [3ET evaluation details](EVALUATION_3ET.md) for scores, padding and timing definitions.
 
 SEET:
 
@@ -60,6 +62,6 @@ See [TRAINING.md](TRAINING.md) for the matching environment, training settings a
 ### Verification
 
 ```bash
-python -m scripts.verify_3et --expected-report local_run/3et_val.json --output local_run/3et_val_verified.json
+python -m scripts.verify_3et --expected-report local_run/3et_eval.json --output local_run/3et_verified.json
 python -m unittest discover -s tests -t . -p 'test_*.py'
 ```

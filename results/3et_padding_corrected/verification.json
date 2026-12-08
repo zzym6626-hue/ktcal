@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08",
+  "unit_tests": {
+    "run": 206,
+    "passed": 198,
+    "skipped": 8,
+    "failed": 0
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "gpu_fixed_weight_repeats": 3,
+  "packing100_independent_verification": true,
+  "packing200_independent_verification": true,
+  "real_frames": 8740,
+  "source_overlap_audit_passed": true,
+  "weights_unchanged": true,
+  "parameters": 2302929,
+  "flops_reprofiled": false,
+  "independent_holdout": false,
+  "code_sha256": {
+    "ktcal_paper/processed_3et.py": "443c9f777925bbde166fc8c087ef40ec53d88287cedd572ad6cca1ee7566a22d",
+    "scripts/evaluate_3et.py": "85e5136041a2ac424f5a72c756d34fcf489917cff58cf54ab17339fcd37d23dc",
+    "scripts/verify_3et.py": "3d3b755856dd7943bf5b238aed7af155f75d079d1ee7f357ae7eb5e46c3cc599",
+    "scripts/audit_3et_packings.py": "8d515f4a7b5cc050c781d378ab2d4b3c45e1c864c90ddd25c03e19ec807ea577"
+  }
+}

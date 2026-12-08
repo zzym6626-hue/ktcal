@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate offline STNet + KTCAL + local image refinement on all 3ET validation frames."""
+"""Evaluate fixed KTCAL weights on all 8740 real 3ET frames, excluding repeat padding."""
 import argparse
 import json
 from pathlib import Path
@@ -12,8 +12,8 @@ from ktcal_paper.image_refinement import load_heatmap,load_cnn,post_smooth,refin
 
 from ktcal_paper.combined_3et import (
     SCALE, _sha256, load_matcher_checkpoint, load_stnet_checkpoint,
-    validate_validation_h5,
 )
+from ktcal_paper.processed_3et import METHOD, load_processed_3et
 from ktcal_paper.evaluation_protocol import summarize_pixel_errors
 from ktcal_paper.offline_batch import OfflineBatchTracker
 from ktcal_paper.offline_experiment import (
@@ -28,7 +28,7 @@ def build_parser():
                         default='weights/3et/stnet_best.pt')
     parser.add_argument('--matcher-checkpoint', '--matcher', dest='matcher',
                         default='weights/3et/matcher_best.pt')
-    parser.add_argument('--output', default='local_run/3et_val.json')
+    parser.add_argument('--output', default='local_run/3et_eval.json')
     parser.add_argument('--device', default='cuda')
     parser.add_argument('--batch-size', type=int, default=1)
     parser.add_argument('--track-batch', type=int, default=1)
@@ -99,7 +99,7 @@ def validate_args(args):
 
 
 def print_summary(report, output):
-    print('\n3ET validation: 100-frame sequences')
+    print('\n3ET: 8740 real frames; repeated tail padding excluded from scores')
     print(f"{'Method':<20} {'Mean(px)':>10} {'P3':>9} {'P5':>9} {'P10':>9} {'ms/frame':>10}")
     frames = report['metrics']['ktcal']['frames']
     stnet_ms = float(np.median([row['stnet_filtered_ms'] for row in report['latency']])) / frames
@@ -114,6 +114,9 @@ def print_summary(report, output):
     print(f"Low-tier STNet fusion calls: {stats['small_fusion_calls']}")
     print('STNet is precomputed for every frame; KF route ratio is not a network skip ratio.')
     print('Timing is warm 100-frame processing, divided by frame count; excludes disk/model loading.')
+    print(f"Timing denominator: {report['scored_frames']} real scored frames; "
+          f"{report['processed_frames']} frames actually processed including padding.")
+    print(f"Per processed frame: {report['median_ms_per_processed_frame']:.3f} ms")
     print(f'JSON report: {output}', flush=True)
 
 
@@ -123,9 +126,7 @@ def main(argv=None):
     output = Path(args.output)
     if output.exists() or output.with_suffix('.npz').exists():
         raise FileExistsError(f'Report already exists; choose a new --output: {output}')
-    h5, label_key, shape, _ = validate_validation_h5(args.h5)
-    if h5.name != 'test_aug.h5' or shape != (93, 100, 2, 60, 80):
-        raise ValueError('Released evaluation requires full 93x100 test_aug.h5')
+    h5, frame_array, labels, real_mask, data_protocol = load_processed_3et(args.h5)
     device = torch.device(args.device)
     if device.type == 'cuda' and not torch.cuda.is_available():
         raise ValueError('CUDA is unavailable; use --device cpu for a functional check')
@@ -134,9 +135,7 @@ def main(argv=None):
     torch.manual_seed(20261112)
     model, config, divisor = load_stnet_checkpoint(args.stnet, args.device)
     matcher, _ = load_matcher_checkpoint(args.matcher, args.device)
-    with h5py.File(h5, 'r') as handle:
-        frames = torch.from_numpy(handle['frames'][:].astype(np.float32))
-        labels = handle[label_key][:, :, :2].astype(np.float32)
+    frames = torch.from_numpy(frame_array)
     post_h=load_heatmap(args.heatmap_checkpoint,args.device)
     post_c=load_cnn(args.cnn_checkpoint,args.device)
     trackers = {}
@@ -185,8 +184,8 @@ def main(argv=None):
             stnet_filtered = smooth_pixels(prediction, args.filter)
             stnet_filtered_ms = stnet_ms + 1000 * (time.perf_counter() - filter_start)
             metrics = {
-                'stnet': summarize_pixel_errors(stnet_filtered / SCALE, labels),
-                'ktcal': summarize_pixel_errors(filtered / SCALE, labels),
+                'stnet': summarize_pixel_errors(stnet_filtered[real_mask] / SCALE, labels[real_mask]),
+                'ktcal': summarize_pixel_errors(filtered[real_mask] / SCALE, labels[real_mask]),
             }
             if repeat:
                 validate_candidate_metrics(measurements[0]['metrics']['ktcal'], metrics['ktcal'], stats)
@@ -194,31 +193,37 @@ def main(argv=None):
                     raise ValueError('Tracker count mismatch between repetitions')
             measurements.append(dict(stnet_ms=stnet_ms, stnet_filtered_ms=stnet_filtered_ms,
                                      total_ms=total_ms, ms_per_frame=total_ms / metrics['ktcal']['frames'],
+                                     ms_per_processed_frame=total_ms / real_mask.size,
                                      metrics=metrics, tracker_stats=stats))
             print(f"Repeat {repeat + 1}/{args.repeats}: P3={metrics['ktcal']['p3']:.2%}, "
                   f"{measurements[-1]['ms_per_frame']:.3f} ms/frame", flush=True)
     configuration = dict(vars(args), medium_policy='state', template_refresh=0,
                          reset_velocity_scale=1., tau1=3., tau2=5.)
     report = dict(
-        implementation_sha256={name: _sha256(Path(__file__).resolve().parents[1] / name) for name in ('scripts/evaluate_3et.py', 'ktcal_paper/image_refinement.py', 'models/local_refinement.py', 'models/STNet.py', 'ktcal_paper/offline_batch.py', 'ktcal_paper/offline_experiment.py', 'ktcal_paper/matching.py', 'ktcal_paper/combined_3et.py', 'ktcal_paper/evaluation_protocol.py')},
+        implementation_sha256={name: _sha256(Path(__file__).resolve().parents[1] / name) for name in ('scripts/evaluate_3et.py', 'ktcal_paper/processed_3et.py', 'ktcal_paper/image_refinement.py', 'models/local_refinement.py', 'models/STNet.py', 'ktcal_paper/offline_batch.py', 'ktcal_paper/offline_experiment.py', 'ktcal_paper/matching.py', 'ktcal_paper/combined_3et.py', 'ktcal_paper/evaluation_protocol.py')},
         refinement_sha256=dict(heatmap=_sha256(args.heatmap_checkpoint),cnn=_sha256(args.cnn_checkpoint)),
         refinement_parameters=sum(p.numel() for p in post_h.parameters())+sum(p.numel() for p in post_c.parameters()),
+        total_parameters=sum(p.numel() for m in (model, matcher, post_h, post_c) for p in m.parameters()),
+        flops=None, flops_note='Full 10-view backbone + tracker + both heads has not been reprofiled',
         routing_scope='tracker routing before all-frame visual refinement; final low-tier outputs also receive image correction',
         future_frames_used=True,
-        method='offline_image_refined_v1', schema=1, protocol='3ET offline full-100-frame STNet + KTCAL + image-conditioned local residual + median/Gaussian',
+        method=METHOD, schema=2, protocol='3ET fixed-100-frame inference; 8740 real-frame scoring',
         config=configuration, stnet_config=config, h5_sha256=_sha256(h5),
         stnet_sha256=_sha256(args.stnet), matcher_sha256=_sha256(args.matcher),
         metrics=metrics, tracker_stats=stats, latency=measurements,
         median_ms_per_frame=float(np.median([row['ms_per_frame'] for row in measurements])),
-        latency_scope='warm H2D + all STNet views + soft decode + matching + KF + D2H + ROI extraction + both image refiners + median/Gaussian smoothing; excludes disk/model loading/scoring/graph capture',
-        validation_selected=True, final_holdout_used=False, labels_used_for_inference=False,
+        median_ms_per_processed_frame=float(np.median([row['ms_per_processed_frame'] for row in measurements])),
+        processed_frames=int(real_mask.size), scored_frames=int(real_mask.sum()), data_protocol=data_protocol,
+        latency_scope='warm H2D + all STNet views + soft decode + matching + KF + D2H + ROI extraction + both image refiners + median/Gaussian smoothing; includes padding computation; excludes disk/model loading/scoring/graph capture',
+        validation_selected=True, independent_holdout=False, same_recordings_used_for_selection=True,
+        labels_used_for_inference=False, latency_denominator='real scored frames; padding computation is included',
         environment=dict(torch=torch.__version__, numpy=np.__version__,
                          gpu=torch.cuda.get_device_name(device) if device.type == 'cuda' else None),
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x') as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
-    np.savez_compressed(output.with_suffix('.npz'), stnet_raw=prediction, ktcal_raw=raw, tracker_raw=tracker_raw, heatmap_delta=heatmap_delta, cnn_delta=cnn_delta, labels=labels)
+    np.savez_compressed(output.with_suffix('.npz'), stnet_raw=prediction, ktcal_raw=raw, tracker_raw=tracker_raw, heatmap_delta=heatmap_delta, cnn_delta=cnn_delta, labels=labels, real_mask=real_mask)
     print_summary(report, output)
     return report
 

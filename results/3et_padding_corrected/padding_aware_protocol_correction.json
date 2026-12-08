@@ -1,0 +1,22 @@
+{
+  "status": "protocol_correction",
+  "metrics_on_real_frames": {
+    "frames": 8740,
+    "p3": 0.9329519450800915,
+    "p5": 0.9804347826086957,
+    "p10": 0.9925629290617849,
+    "mean_error_px": 1.3904397762726393
+  },
+  "excluded_padding_frames": 1260,
+  "mask_source": "original recording lengths in TDTracker test.py; repeated tail frame/label equality audited",
+  "source_url": "https://github.com/rhwxmx/TDTracker/blob/main/test.py",
+  "weights_unchanged": true,
+  "predictions_unchanged": true,
+  "not_an_independent_holdout": true,
+  "previous_report_included_padding": true,
+  "ms_per_processed_frame": 1.150080183148384,
+  "processed_frames": 10000,
+  "ms_per_real_scored_frame": 1.3158812164169154,
+  "p10_success_count": 8675,
+  "p10_at_least_0_993_requires_count": 8679
+}

@@ -2,6 +2,8 @@
 
 These commands reproduce the adaptation recipes used for the included weights. They start from the included pretrained STNet and matcher in `weights/3et/`; they do not train that original backbone from scratch. SEET additionally starts from the two included 3ET image heads.
 
+**3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained to reproduce the published weights; current evaluation excludes padding and scores all 8740 real frames. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
+
 ## Environment
 
 The original runs used Ubuntu 22.04, Python 3.8.20, PyTorch 2.1.0 + CUDA 12.1, NumPy 1.24.1, SciPy 1.10.1, h5py 3.11.0 and an RTX 3090. To match it:
@@ -22,11 +24,11 @@ Download the processed datasets linked in the root README. These recipes require
 | File | Required frames shape | Use |
 |---|---|---|
 | `data/3et/train_aug.h5` | 2608×100×2×60×80 | 3ET gradient training |
-| `data/3et/test_aug.h5` | 93×100×2×60×80 | 3ET validation / selection |
+| `data/3et/test_aug.h5` | 93×100×2×60×80 | Historical 3ET public-evaluation selection file |
 | `data/seet/train_3et.h5` | 320×100×2×60×80 | SEET gradient training + internal validation |
 | `data/seet/test_3et.h5` | 40×100×2×60×80 | SEET final evaluation only |
 
-Labels must be `label` (or `labels`) with normalized x/y in the last dimension. No rescaling, alternate split, shuffle of stored sequences, or reprocessing of raw events is part of these recipes. The final 3ET `test_200_200.h5` holdout is not used.
+Labels must be `label` (or `labels`) with normalized x/y in the last dimension. No rescaling, alternate split, shuffle of stored sequences, or reprocessing of raw events is part of these recipes. The 200-frame 3ET container is not read during these training commands, but its real recordings were already present in the 100-frame selection file. No untouched 3ET holdout is established by that filename restriction.
 
 The original 3ET training file SHA256 was `228b3bf77284587783c5ed1726e213f8799134edd48f665ade6546686b88b9a6`; validation file SHA256 was `04ab5b392e250b79426bd6fc93b0f4464f000ed8ab38ac925ef8e500affffb7e`. SEET split indices and historical split-file hashes are recorded in `results/seet/split.json` and `results/seet/backbone_config.json`. Repacking an identical array into another HDF5 container can change the file hash; preserve the array contents and order.
 
@@ -55,7 +57,7 @@ Evaluate the newly trained weights:
 python -m scripts.evaluate_3et --h5 data/3et/test_aug.h5 --stnet local_run/train_3et/weights/stnet_best.pt --matcher local_run/train_3et/weights/matcher_best.pt --heatmap-checkpoint local_run/train_3et/weights/local_heatmap.pt --cnn-checkpoint local_run/train_3et/weights/local_cnn.pt --output local_run/retrained_3et.json
 ```
 
-The final blend and filter are fixed to the published configuration: raw tracker + .5 heatmap offset + .25 CNN offset, then median15 and Gaussian sigma2. Their selection followed the original head experiments; the training CLI does not search them again. The published 9300-frame validation result is P3 **92.6774%**, P5 **97.1398%**, P10 **99.3011%**, mean **1.43814 px**. This same validation set was repeatedly used for head/configuration selection; it is not an independent new test result.
+The final blend and filter are fixed to the published configuration: raw tracker + .5 heatmap offset + .25 CNN offset, then median15 and Gaussian sigma2. Their selection followed the original head experiments; the training CLI does not search them again. The historical padding-inclusive 9300-frame selection result was P3 **92.6774%**, P5 **97.1398%**, P10 **99.3011%**, mean **1.43814 px**. Current evaluation on the 8740 real frames gives approximately P3 **93.2952%**, P5 **98.0435%**, P10 **99.2563%**, mean **1.39044 px** with the fixed included weights. The same recordings were repeatedly used for head/configuration selection; neither packing is an independent new test result.
 
 ## SEET: fine-tune the backbone and both heads
 
@@ -88,7 +90,7 @@ Each run requires a **new** `--output` directory and produces:
 - `weights/`: four inference-compatible checkpoints and their SHA256 manifest.
 - For SEET, `data/` with the fixed internal split and `backbone/` with optimizer checkpoints/history.
 
-The scripts do not overwrite bundled weights, read the final 3ET holdout, or automatically score SEET test data. If interrupted, use a new output directory to rerun; automatic optimizer resumption is not implemented.
+The scripts do not overwrite bundled weights, read the 200-frame 3ET container during training, or automatically score SEET test data. The 100-frame selection file already contains those same 3ET evaluation recordings, as disclosed above. If interrupted, use a new output directory to rerun; automatic optimizer resumption is not implemented.
 
 ```bash
 python -m unittest tests.ktcal_paper.test_reproduction -v

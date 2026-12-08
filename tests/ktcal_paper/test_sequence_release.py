@@ -67,9 +67,13 @@ class SequenceReleaseTests(unittest.TestCase):
             with self.subTest(flag=flag), self.assertRaises(ValueError):
                 module.main([flag, value, '--h5', '/missing/test_aug.h5'])
 
-    def test_holdout_refused_before_open_and_existing_report_preserved(self):
+    def test_legacy_training_guard_and_existing_report_preserved(self):
         module = self.release()
+        from ktcal_paper.combined_3et import validate_validation_h5
         with self.assertRaisesRegex(ValueError, 'final holdout'):
+            validate_validation_h5('/missing/test_200_200.h5')
+        # Evaluation now supports this packing, rather than treating its name as proof of a split.
+        with self.assertRaises(FileNotFoundError):
             module.main(['--h5', '/missing/test_200_200.h5'])
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'report.json'
@@ -84,6 +88,7 @@ class SequenceReleaseTests(unittest.TestCase):
         report = {'metrics': {'stnet': metric, 'ktcal': metric},
                   'latency': [{'stnet_ms': 30., 'stnet_filtered_ms': 31.}],
                   'median_ms_per_frame': 1.05,
+                  'median_ms_per_processed_frame': 1.05, 'scored_frames': 100, 'processed_frames': 100,
                   'tracker_stats': {'frames': 100, 'tier1': 60, 'tier2': 1, 'tier3': 39,
                                     'small_fusion_calls': 0}}
         with redirect_stdout(io.StringIO()) as out:
@@ -94,6 +99,7 @@ class SequenceReleaseTests(unittest.TestCase):
         self.assertIn('1.050', out.getvalue())
         self.assertIn('60.00%', out.getvalue())
         self.assertIn('result.json', out.getvalue())
+        self.assertIn('real scored frames', out.getvalue())
 
 
 class DisplacementMatcher(torch.nn.Module):
