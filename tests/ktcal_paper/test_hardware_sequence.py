@@ -72,6 +72,7 @@ class SequenceExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'hash'):
                 verifier.validate_export_manifest(checkpoint, onnx)
 
+    @unittest.skipUnless(shutil.which('c++'), 'C++ compiler required for board adapter check')
     def test_sequence_sdk_adapter_and_bad_input_rejection(self):
         test = ROOT / 'hardware/rv1106/test_sequence_backend.cc'
         self.assertTrue(test.exists(), 'sequence RKNN adapter test is missing')
@@ -194,6 +195,7 @@ class SequenceExportTests(unittest.TestCase):
             self.assertTrue(report['conversion_completed'])
             self.assertFalse(report['board_verified'])
 
+    @unittest.skipUnless(shutil.which('make'), 'GNU make required for board build check')
     def test_board_make_uses_rv1106_runtime_and_accepts_sdk_override(self):
         args = ['make', '-n', '-C', str(ROOT / 'hardware/rv1106'), 'board',
                 'RKNN_INC=/sdk/include', 'RKNN_LIB=/sdk/lib']

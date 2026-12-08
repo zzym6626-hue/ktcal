@@ -23,7 +23,7 @@ from .train_hard_frames import hard_frame_weights
 class FlatH5ChunkDataset(Dataset):
     """Lazy fixed-window view over released flat 3ET+2025 HDF5 chunks."""
 
-    def __init__(self, path, window=None, input_divisor=1.0):
+    def __init__(self, path, window=None, input_divisor=1.0, cache_frames=False):
         self.path = Path(path).resolve()
         if not self.path.is_file():
             raise FileNotFoundError(f'Flat HDF5 file not found: {self.path}')
@@ -31,12 +31,17 @@ class FlatH5ChunkDataset(Dataset):
             raise ValueError('Flat HDF5 input divisor must be positive')
         self.input_divisor = float(input_divisor)
         self._handle = None
+        self._cached_frames = None
+        self._cached_labels = None
         with h5py.File(self.path, 'r') as handle:
             label_key = 'label' if 'label' in handle else 'labels'
             if 'frames' not in handle or label_key not in handle:
                 raise ValueError('Flat HDF5 requires frames and label datasets')
             frames_shape = tuple(handle['frames'].shape)
             labels_shape = tuple(handle[label_key].shape)
+            if cache_frames:
+                self._cached_frames = handle['frames'][:].astype(np.float32)
+                self._cached_labels = handle[label_key][:, :, :2].astype(np.float32)
         if (len(frames_shape) != 5 or frames_shape[2:] != (2, 60, 80)
                 or frames_shape[0] < 1 or frames_shape[1] < 1):
             raise ValueError(
@@ -65,15 +70,18 @@ class FlatH5ChunkDataset(Dataset):
         return len(self.chunks)
 
     def __getitem__(self, index):
-        if self._handle is None:
+        if self._cached_frames is None and self._handle is None:
             self._handle = h5py.File(
                 self.path, 'r', rdcc_nbytes=32 * 1024 * 1024)
         sequence, start, real_length = self.chunks[index]
         stop = start + real_length
-        frames = self._handle['frames'][sequence, start:stop].astype(np.float32)
+        frames = (self._cached_frames[sequence, start:stop].copy()
+                  if self._cached_frames is not None else
+                  self._handle['frames'][sequence, start:stop].astype(np.float32))
         frames /= self.input_divisor
-        labels = self._handle[self.label_key][sequence, start:stop, :2].astype(
-            np.float32)
+        labels = (self._cached_labels[sequence, start:stop].copy()
+                  if self._cached_labels is not None else
+                  self._handle[self.label_key][sequence, start:stop, :2].astype(np.float32))
         valid = np.ones(real_length, dtype=bool)
         padding = self.window - real_length
         if padding:
@@ -821,10 +829,12 @@ def train_stnet_3et(train_h5, val_h5, initialize_from=None, output=None, *,
                     seed=42, threads=4, device='auto',
                     causal_last_step=False, train_stride=8, readout='last',
                     selection_metric='hard_argmax', persistent_boost=0.,
-                    sparse_boost=0.):
+                    sparse_boost=0., cache_frames=False, dataset_name='3ET+2025'):
     """Train our STNet on labeled 3ET train/validation HDF5."""
     if output is None:
         raise ValueError("Training output is required")
+    if dataset_name not in ('3ET+2025', 'SEET'):
+        raise ValueError('Unsupported dataset name')
     if teacher_checkpoint is not None or distill_weight or feature_distill_weight:
         raise ValueError("External teacher distillation is not available")
     if min(epochs, patience, window, batch_size, train_stride) < 1:
@@ -878,9 +888,9 @@ def train_stnet_3et(train_h5, val_h5, initialize_from=None, output=None, *,
             input_divisor=input_divisor)
     else:
         train_data = FlatH5ChunkDataset(
-            train_h5, window=window, input_divisor=input_divisor)
+            train_h5, window=window, input_divisor=input_divisor, cache_frames=cache_frames)
         val_data = FlatH5ChunkDataset(
-            val_h5, window=window, input_divisor=input_divisor)
+            val_h5, window=window, input_divisor=input_divisor, cache_frames=cache_frames)
         if (selection_metric == 'offline_soft_ma11'
                 and val_data.frames_shape[1] != 100):
             raise ValueError('Offline selection requires full 100-frame validation chunks')
@@ -903,7 +913,8 @@ def train_stnet_3et(train_h5, val_h5, initialize_from=None, output=None, *,
         model.parameters(), lr=lr, weight_decay=weight_decay)
     config = {
         'schema': 1,
-        'dataset': '3ET+2025',
+        'dataset': dataset_name,
+        'cache_frames': bool(cache_frames),
         'training_h5': str(train_h5),
         'training_h5_sha256': _sha256(train_h5),
         'validation_h5': str(val_h5),
@@ -927,7 +938,8 @@ def train_stnet_3et(train_h5, val_h5, initialize_from=None, output=None, *,
         'temporal_spatial_kernel': temporal_spatial_kernel,
         'input_divisor': float(input_divisor),
         'preprocessing': (
-            'raw_event_counts' if input_divisor == 1
+            'processed_BinaRep_q15_normalized' if dataset_name == 'SEET' and input_divisor == 1
+            else 'raw_event_counts' if input_divisor == 1
             else f'event_counts_divided_by_{input_divisor:g}'),
         'architecture': (
             'models.STNet.STNet kernel5 bidirectional '

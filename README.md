@@ -48,6 +48,15 @@ Results are saved to `local_run/seet_test.json`. To use another path:
 python -m scripts.evaluate_seet --h5 /path/to/test_3et.h5 --output local_run/seet_test_2.json
 ```
 
+### Training
+
+```bash
+python -m scripts.reproduce_3et --train-h5 data/3et/train_aug.h5 --val-h5 data/3et/test_aug.h5 --output local_run/train_3et
+python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --output local_run/train_seet
+```
+
+See [TRAINING.md](TRAINING.md) for the matching environment, training settings and evaluation commands for the new weights.
+
 ### Verification
 
 ```bash

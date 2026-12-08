@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-08",
+  "environment": {
+    "os": "Windows",
+    "python": "3.9.13",
+    "torch": "2.1.0+cpu",
+    "numpy": "1.24.1",
+    "scipy": "1.10.1",
+    "h5py": "3.11.0"
+  },
+  "unit_suite": {
+    "run": 201,
+    "passed": 193,
+    "skipped": 8,
+    "failed": 0
+  },
+  "checks": [
+    "3ET CNN/heatmap: one-epoch parameters, loss and selection metrics bit-identical to original scripts on controlled CPU fixtures, including uneven array_split batches",
+    "SEET joint heads: one-epoch parameters, loss and selection metrics bit-identical to original script on controlled CPU fixtures",
+    "Cached/lazy STNet one-epoch parameter updates bit-identical",
+    "Complete reduced-data CPU 3ET/SEET recipes produce four inference-loadable checkpoints",
+    "Crop extraction matches inference float16 precision and sequence boundaries",
+    "SEET split preserves order and excludes official test input from training CLI",
+    "Both CLI help commands pass"
+  ],
+  "skip_reason": "Optional ONNX packages/native board tools unavailable; Linux board checks still run when GNU make and C++ are available",
+  "full_gpu_retraining_performed": false,
+  "source_sha256": {
+    "ktcal_paper/reproduction.py": "bad5222447623d527d3986ba3beecbf95b86e3f8e372d27202b70c6b5188c15d",
+    "ktcal_paper/stnet_sequence.py": "ccaf9a71f4e6e2b56781cf02c5207df938f457931328f6d5f05afefcc0a2dde2",
+    "tests/ktcal_paper/test_reproduction.py": "93fb96a72ab323e925628f077cbac662a386cdd36eacb9c29f0934b26af3c805"
+  }
+}
