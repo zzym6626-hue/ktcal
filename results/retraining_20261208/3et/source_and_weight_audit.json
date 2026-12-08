@@ -1,0 +1,32 @@
+{
+  "source_commit": "f3cd899d485741b2d08f3015b062a8df1cba8ea6",
+  "source_archive_sha256": "b8f98c8c63d6ccecac7cccf50279f0952133890bb092bc53caae332b20166d12",
+  "original_repository_files_verified": 382,
+  "github_training_code_unmodified": true,
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0,
+      "original_selected_epoch": null,
+      "retrained_selected_epoch": null
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0,
+      "original_selected_epoch": null,
+      "retrained_selected_epoch": null
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.1468484215438366,
+      "original_selected_epoch": 7,
+      "retrained_selected_epoch": 7
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.00010155141353607178,
+      "original_selected_epoch": 3,
+      "retrained_selected_epoch": 3
+    }
+  }
+}

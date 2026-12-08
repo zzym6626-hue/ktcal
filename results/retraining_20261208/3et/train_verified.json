@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "independent_numpy_filter_and_pixel_metrics": {
+    "frames": 256628,
+    "mean_error_px": 0.8931923993273807,
+    "median_error_px": 0.681616483439212,
+    "p1": 0.7140803030066867,
+    "p3": 0.9797488972364667,
+    "p5": 0.9932509313091323,
+    "p10": 0.9978295431519554,
+    "p15": 0.9987024019202893
+  },
+  "independent_torch_decoder_sample_windows": [
+    0,
+    237,
+    474,
+    711,
+    948,
+    1185,
+    1422,
+    1659,
+    1896,
+    2133,
+    2370,
+    2607
+  ],
+  "decoder_max_error_px": 1.52587890625e-05,
+  "weight_sha256": {
+    "stnet": "594497e981f43b3113f14f2b928dd97e3d1ce73ec603b19e4e2982e8725a18e0",
+    "matcher": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f",
+    "heatmap_checkpoint": "fefeb342daed2a9bd55a3bcca71f6ef865a5f010d55bc867d00e1eb6b9ff7660",
+    "cnn_checkpoint": "11e257e772b1dbd6b539962c25b0cc3bb9e221d83bd51df0577feb86970812c9"
+  },
+  "augmentation_breakdown": {
+    "original": {
+      "window_occurrences": {
+        "frames": 64157,
+        "mean_error_px": 0.7836133831680454,
+        "median_error_px": 0.6161734047661366,
+        "p1": 0.7698302601430865,
+        "p3": 0.9848808391913587,
+        "p5": 0.9956357061583303,
+        "p10": 0.9989712735944636,
+        "p15": 0.999563570615833
+      },
+      "unique_frames_first_window_occurrence": {
+        "frames": 33557,
+        "mean_error_px": 0.7746314546805676,
+        "median_error_px": 0.6193810612900569,
+        "p1": 0.7736984831778765,
+        "p3": 0.9861131805584528,
+        "p5": 0.9965133951187531,
+        "p10": 0.9991655988318384,
+        "p15": 0.9997317996245195
+      }
+    },
+    "xflip": {
+      "window_occurrences": {
+        "frames": 64157,
+        "mean_error_px": 0.8413783654664098,
+        "median_error_px": 0.6595093450176159,
+        "p1": 0.7323596801596085,
+        "p3": 0.9834468569290958,
+        "p5": 0.9950434091369609,
+        "p10": 0.9989089265395826,
+        "p15": 0.9995323970883926
+      },
+      "unique_frames_first_window_occurrence": {
+        "frames": 33557,
+        "mean_error_px": 0.8337565466476531,
+        "median_error_px": 0.6599681741846156,
+        "p1": 0.733170426438597,
+        "p3": 0.9845933784307298,
+        "p5": 0.9956193938671514,
+        "p10": 0.9991655988318384,
+        "p15": 0.9997317996245195
+      }
+    },
+    "yflip": {
+      "window_occurrences": {
+        "frames": 64157,
+        "mean_error_px": 1.0809801519226963,
+        "median_error_px": 0.7687270874134814,
+        "p1": 0.6456661003475849,
+        "p3": 0.9665196315289056,
+        "p5": 0.9867512508377886,
+        "p10": 0.994482285643032,
+        "p15": 0.9961344825973784
+      },
+      "unique_frames_first_window_occurrence": {
+        "frames": 33557,
+        "mean_error_px": 1.0462189264490693,
+        "median_error_px": 0.7656040022655535,
+        "p1": 0.6502965104151146,
+        "p3": 0.9691569568197396,
+        "p5": 0.9888547843966982,
+        "p10": 0.9963643949101528,
+        "p15": 0.9972881962034746
+      }
+    },
+    "rotation": {
+      "window_occurrences": {
+        "frames": 64157,
+        "mean_error_px": 0.866797696752372,
+        "median_error_px": 0.6981183217656411,
+        "p1": 0.7084651713764671,
+        "p3": 0.984148261296507,
+        "p5": 0.9955733591034494,
+        "p10": 0.9989556868307433,
+        "p15": 0.9995791573795533
+      },
+      "unique_frames_first_window_occurrence": {
+        "frames": 33557,
+        "mean_error_px": 0.8554099419670027,
+        "median_error_px": 0.6972561259715438,
+        "p1": 0.7102541943558721,
+        "p3": 0.985725780016092,
+        "p5": 0.9962451947432727,
+        "p10": 0.9991655988318384,
+        "p15": 0.9997615996662396
+      }
+    }
+  },
+  "training_required_for_statistics": false,
+  "weights_modified": false,
+  "original_unique_scoring_rule": "First containing 100-frame window per source frame, original augmentation only",
+  "note": "Augmented overlapping training-window statistics are not independent generalization results"
+}

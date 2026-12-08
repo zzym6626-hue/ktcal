@@ -1,0 +1,22 @@
+{
+  "train": {
+    "shape": [
+      2608,
+      100,
+      2
+    ],
+    "bit_identical": true,
+    "max_coordinate_difference_px": 0.0,
+    "labels_identical": true
+  },
+  "val": {
+    "shape": [
+      93,
+      100,
+      2
+    ],
+    "bit_identical": true,
+    "max_coordinate_difference_px": 0.0,
+    "labels_identical": true
+  }
+}

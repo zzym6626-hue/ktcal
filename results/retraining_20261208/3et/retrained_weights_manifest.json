@@ -1,0 +1,16 @@
+{
+  "dataset": "3et",
+  "files": {
+    "local_cnn.pt": "11e257e772b1dbd6b539962c25b0cc3bb9e221d83bd51df0577feb86970812c9",
+    "local_heatmap.pt": "fefeb342daed2a9bd55a3bcca71f6ef865a5f010d55bc867d00e1eb6b9ff7660",
+    "stnet_best.pt": "594497e981f43b3113f14f2b928dd97e3d1ce73ec603b19e4e2982e8725a18e0",
+    "matcher_best.pt": "a118055c2a5b64a33db0ff1155722a970655a696c7bfa2ee273c2313a91df77f"
+  },
+  "source_recipe": "../recipe.json",
+  "final_filter": {
+    "heatmap_weight": 0.5,
+    "cnn_weight": 0.25,
+    "median_window": 15,
+    "gaussian_sigma": 2
+  }
+}

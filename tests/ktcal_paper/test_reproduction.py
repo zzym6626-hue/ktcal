@@ -46,6 +46,33 @@ class ReproductionTests(unittest.TestCase):
         self.assertNotIn('test_h5', [a.dest for a in actions])
         self.assertNotIn('val_h5', [a.dest for a in actions])
 
+    def test_prediction_cache_preserves_subpixel_tracker_precision(self):
+        # Kalman coordinates need not be exactly representable in float32.
+        tracked = np.array([[[31.123456789, 24.987654321],
+                             [31.234567891, 24.876543219]]], dtype=np.float64)
+        self.assertFalse(np.array_equal(tracked, tracked.astype(np.float32)))
+
+        class Tracker:
+            def track(self, frames, predicted):
+                return tracked.copy(), {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'input.h5'
+            with h5py.File(p, 'w') as f:
+                f.create_dataset('frames', data=np.zeros((1, 2, 2, 60, 80), np.float32))
+                f.create_dataset('label', data=np.full((1, 2, 2), .5, np.float32))
+            with patch.object(r, 'predict_views', return_value=None), patch.object(
+                    r, 'average_views', return_value=tracked.astype(np.float32)):
+                path = Path(tmp) / 'tracked.npz'
+                actual = r.prediction_cache(p, None, 1., 'cpu', path,
+                                            tracker_instance=Tracker())
+                np.testing.assert_array_equal(actual['predicted'], tracked)
+                self.assertEqual(actual['predicted'].dtype, np.dtype('float64'))
+                with np.load(path) as saved:
+                    np.testing.assert_array_equal(saved['predicted'], tracked)
+                plain = r.prediction_cache(p, None, 1., 'cpu', Path(tmp) / 'plain.npz')
+                self.assertEqual(plain['predicted'].dtype, np.dtype('float32'))
+
     def test_cached_dataset_matches_lazy_including_padding(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / 'frames.h5'

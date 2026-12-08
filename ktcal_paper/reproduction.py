@@ -86,7 +86,11 @@ def prediction_cache(h5, model, divisor, device, path, *, batch_size=8, tracker_
             if tracker_instance is not None:
                 predicted = np.concatenate([tracker_instance.track(frames[i:i + 1], predicted[i:i + 1])[0]
                                             for i in range(len(frames))])
-            centers.append(predicted.astype(np.float32))
+            # The historical SEET tracker keeps float64 Kalman coordinates through
+            # jitter and target construction. Rounding here changes the crops and
+            # subsequent training trajectory. STNet-only 3ET predictions stay f32.
+            centers.append(predicted.copy() if tracker_instance is not None
+                           else predicted.astype(np.float32))
             labels.append(f[key][begin:begin + len(frames), :, :2].astype(np.float32))
     result = dict(predicted=np.concatenate(centers), labels=np.concatenate(labels))
     np.savez_compressed(path, **result)

@@ -1,8 +1,8 @@
 # Reproduce the released 3ET and SEET adaptation
 
-These commands reproduce the adaptation recipes used for the included weights. They start from the included pretrained STNet and matcher in `weights/3et/`; they do not train that original backbone from scratch. SEET additionally starts from the two included 3ET image heads.
+These commands implement the adaptation recipes for the included weights. Full GPU reruns are recorded in [GPU retraining records](results/retraining_20261208/README.md); the SEET rerun did not recover the released model's test accuracy. They start from the included pretrained STNet and matcher in `weights/3et/`; they do not train that original backbone from scratch. SEET additionally starts from the two included 3ET image heads.
 
-**3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained to reproduce the published weights; current evaluation excludes padding and scores all 8740 real frames. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
+**3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained for comparison with the published weights; current evaluation excludes padding and scores all 8740 real frames. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
 
 ## Environment
 
@@ -80,6 +80,8 @@ python -m scripts.evaluate_seet --h5 data/seet/test_3et.h5 --stnet local_run/tra
 
 The published 4000-frame test result is P3 **95.80%**, P5/P10 **100%**, mean **1.20852 px**. The official SEET test labels were not used for gradient training or checkpoint selection.
 
+The completed precision-corrected GPU rerun selected backbone epoch 20 and head epoch 8, producing test P3 **93.475%**, P5 **99.575%**, P10 **100%**, mean **1.254388 px**, and **1.193750 ms/frame** on the RTX 3090. This does **not** reproduce the historical 95.80% score exactly. The tracker prediction cache preserves float64 Kalman coordinates through perturbation and target construction, as the historical code did; cropping still converts centers to float32. Both the initial unmodified run and the corrected run are retained in the [retraining records](results/retraining_20261208/README.md).
+
 ## Outputs and verification
 
 Each run requires a **new** `--output` directory and produces:
@@ -101,4 +103,6 @@ The reproduction tests compare CPU parameter updates, losses and selection metri
 
 Board-build checks in the full suite additionally need GNU make and a C++ compiler; those checks are skipped when the tools are unavailable. Model export checks may require the optional ONNX packages.
 
-These are the executed recipes and reference checkpoints, not a guarantee of byte-identical retrained weights or identical selected epochs on every GPU/library stack. Validation of the portable release includes CPU numerical equivalence and regression tests; a new full GPU retraining with these portable entry points has not been performed. Use the included weights/reference reports for the already measured scores, and record the actual result of every new training run. The fixed smoothing uses future context; inference timing in reports is warm sequence processing, not single-frame response latency.
+Full GPU training has now been executed for both datasets. The 3ET run used the unmodified base commit and obtained test P3 **93.1808%**, mean **1.406613 px**, and **1.247075 ms/frame**, versus released-weight P3 **93.2952%**. SEET was run before and after the tracker-cache precision correction; its remaining test gap is documented above. The correction leaves the 3ET STNet-only cache path unchanged. The full regression suite ran 207 tests: 199 passed and 8 optional checks were skipped. See [GPU retraining records](results/retraining_20261208/README.md) for actual histories, hashes, verification scope, training-file statistics and all measured differences.
+
+These recipes do not guarantee byte-identical tensors, identical selected epochs or published accuracy on each rerun. Default evaluation loads the bundled reference weights; the four-checkpoint commands above load the newly trained weights. Preserve that distinction when reporting results. The fixed smoothing uses future context; reported timing is warm sequence processing per frame, not single-frame response latency.

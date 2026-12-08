@@ -2,3 +2,5 @@
 *.md text eol=lf
 *.json text eol=lf
 *.pt binary
+# Preserve byte-exact audit artifacts and their recorded hashes.
+results/retraining_20261208/** -text

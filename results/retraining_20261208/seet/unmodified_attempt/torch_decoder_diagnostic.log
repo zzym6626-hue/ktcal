@@ -1,0 +1,17 @@
+/root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  return self.fget.__get__(instance, owner)()
+{"expected": {"frames": 4000, "mean_error_px": 1.269760241524552, "median_error_px": 1.03609310038904, "p1": 0.485, "p3": 0.93175, "p5": 0.99575, "p10": 1.0, "p15": 1.0}, "independent": {"frames": 4000, "mean_error_px": 1.2696485577947556, "median_error_px": 1.0360998076487953, "p1": 0.485, "p3": 0.93175, "p5": 0.99575, "p10": 1.0, "p15": 1.0}}
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/TDTracker/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/root/miniconda3/envs/TDTracker/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/root/autodl-tmp/ktcal_github_retrain_20261208/repo/scripts/verify_seet_reproduction.py", line 211, in <module>
+    main()
+  File "/root/autodl-tmp/ktcal_github_retrain_20261208/repo/scripts/verify_seet_reproduction.py", line 190, in main
+    validate_reproduction(expected['metrics']['ktcal'], metric, expected['tracker_stats'], counts,
+  File "/root/autodl-tmp/ktcal_github_retrain_20261208/repo/scripts/verify_seet_reproduction.py", line 68, in validate_reproduction
+    validate_candidate_metrics(expected, actual, actual_counts)
+  File "/root/autodl-tmp/ktcal_github_retrain_20261208/repo/ktcal_paper/offline_experiment.py", line 20, in validate_candidate_metrics
+    raise ValueError('Candidate metric mismatch: mean_error_px')
+ValueError: Candidate metric mismatch: mean_error_px

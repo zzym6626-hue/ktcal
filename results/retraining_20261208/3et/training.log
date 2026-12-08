@@ -1,0 +1,42 @@
+Prediction cache: 0/2608 sequences
+Prediction cache: 256/2608 sequences
+Prediction cache: 512/2608 sequences
+Prediction cache: 768/2608 sequences
+Prediction cache: 1024/2608 sequences
+Prediction cache: 1280/2608 sequences
+Prediction cache: 1536/2608 sequences
+Prediction cache: 1792/2608 sequences
+Prediction cache: 2048/2608 sequences
+Prediction cache: 2304/2608 sequences
+Prediction cache: 2560/2608 sequences
+Prediction cache: 0/93 sequences
+Patch cache: 0/260800 frames
+Patch cache: 32768/260800 frames
+Patch cache: 65536/260800 frames
+Patch cache: 98304/260800 frames
+Patch cache: 131072/260800 frames
+Patch cache: 163840/260800 frames
+Patch cache: 196608/260800 frames
+Patch cache: 229376/260800 frames
+Patch cache: 0/9300 frames
+{"epoch": 1, "loss": 0.709159979876405, "metrics": {"p3": 0.9023655913978494, "p5": 0.9720430107526882, "p10": 0.9930107526881721, "mean_error_px": 1.6005941191369566}, "selected": false}
+{"epoch": 2, "loss": 0.6042973632842916, "metrics": {"p3": 0.9093548387096774, "p5": 0.966989247311828, "p10": 0.9926881720430107, "mean_error_px": 1.5774539652001736}, "selected": true}
+{"epoch": 3, "loss": 0.5513096355537905, "metrics": {"p3": 0.9095698924731183, "p5": 0.9659139784946237, "p10": 0.9927956989247312, "mean_error_px": 1.5819233935776449}, "selected": true}
+{"epoch": 4, "loss": 0.5155227382002916, "metrics": {"p3": 0.9029032258064517, "p5": 0.9654838709677419, "p10": 0.9927956989247312, "mean_error_px": 1.6252746724082237}, "selected": false}
+{"epoch": 5, "loss": 0.4889973243799013, "metrics": {"p3": 0.9045161290322581, "p5": 0.9656989247311828, "p10": 0.9934408602150537, "mean_error_px": 1.6153132162088697}, "selected": false}
+{"epoch": 6, "loss": 0.4688385218469622, "metrics": {"p3": 0.8987096774193548, "p5": 0.9651612903225807, "p10": 0.9935483870967742, "mean_error_px": 1.6360524680763877}, "selected": false}
+{"epoch": 7, "loss": 0.45238726126200085, "metrics": {"p3": 0.9023655913978494, "p5": 0.9655913978494624, "p10": 0.9937634408602151, "mean_error_px": 1.6234965303269493}, "selected": false}
+{"epoch": 8, "loss": 0.43907643262373686, "metrics": {"p3": 0.9004301075268817, "p5": 0.9656989247311828, "p10": 0.9935483870967742, "mean_error_px": 1.6215166274258437}, "selected": false}
+{"epoch": 9, "loss": 0.4278584144592753, "metrics": {"p3": 0.8993548387096775, "p5": 0.9649462365591398, "p10": 0.9938709677419355, "mean_error_px": 1.6336705836315268}, "selected": false}
+{"epoch": 10, "loss": 0.4177746979832298, "metrics": {"p3": 0.8970967741935484, "p5": 0.9655913978494624, "p10": 0.9938709677419355, "mean_error_px": 1.659639211449769}, "selected": false}
+{"epoch": 11, "loss": 0.40965372797785377, "metrics": {"p3": 0.8879569892473118, "p5": 0.9648387096774194, "p10": 0.993978494623656, "mean_error_px": 1.6570948990240797}, "selected": false}
+{"epoch": 12, "loss": 0.40169861000232304, "metrics": {"p3": 0.8961290322580645, "p5": 0.9660215053763441, "p10": 0.9934408602150537, "mean_error_px": 1.6469600792300214}, "selected": false}
+{"epoch": 1, "loss": 0.8904243394717852, "metrics": {"p3": 0.9045161290322581, "p5": 0.9719354838709677, "p10": 0.9929032258064516, "mean_error_px": 1.5390536089225393}, "selected": true}
+{"epoch": 2, "loss": 0.740905258969072, "metrics": {"p3": 0.9106451612903226, "p5": 0.9739784946236559, "p10": 0.9922580645161291, "mean_error_px": 1.512245221694397}, "selected": true}
+{"epoch": 3, "loss": 0.6752270680063489, "metrics": {"p3": 0.9110752688172044, "p5": 0.9687096774193549, "p10": 0.9924731182795699, "mean_error_px": 1.5227218494440138}, "selected": true}
+{"epoch": 4, "loss": 0.6301814468615891, "metrics": {"p3": 0.9111827956989247, "p5": 0.969247311827957, "p10": 0.9921505376344086, "mean_error_px": 1.5125376931502614}, "selected": true}
+{"epoch": 5, "loss": 0.5956607972791782, "metrics": {"p3": 0.9123655913978495, "p5": 0.9720430107526882, "p10": 0.9926881720430107, "mean_error_px": 1.5122220223000933}, "selected": true}
+{"epoch": 6, "loss": 0.5706611633944207, "metrics": {"p3": 0.9103225806451613, "p5": 0.968494623655914, "p10": 0.9925806451612903, "mean_error_px": 1.5169067979086408}, "selected": false}
+{"epoch": 7, "loss": 0.5544213359267016, "metrics": {"p3": 0.9134408602150538, "p5": 0.9719354838709677, "p10": 0.9931182795698925, "mean_error_px": 1.5071340019258204}, "selected": true}
+{"epoch": 8, "loss": 0.5468119446031011, "metrics": {"p3": 0.9129032258064517, "p5": 0.9701075268817204, "p10": 0.9930107526881721, "mean_error_px": 1.5111266932941434}, "selected": false}
+Training complete. Evaluate the four checkpoints in /root/autodl-tmp/ktcal_github_retrain_20261208/training/weights

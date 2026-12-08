@@ -4,21 +4,26 @@ Event-based eye tracking.
 
 ### Installation
 
+Reference environment: Linux with an NVIDIA CUDA GPU.
+
 ```bash
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements-ktcal.txt
+git clone https://github.com/zzym6626-hue/ktcal.git
+cd ktcal
+conda create -n ktcal python=3.8.20 -y
+conda activate ktcal
+pip install torch==2.1.0 --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements-reproduce.txt
 ```
 
 ### Dataset and weights
 
 3ET+ 2025: [official dataset](https://www.kaggle.com/competitions/event-based-eye-tracking-cvpr-2025/data) | [processed data (Baidu; code: hsft)](https://pan.baidu.com/s/11-zaux8WKvGqIOBQuUlK3g?pwd=hsft).
 
-Place `test_aug.h5` in `data/3et/`. Pretrained weights are included in `weights/3et/`.
+Place `train_aug.h5` and `test_aug.h5` in `data/3et/` (only the test file is needed for testing). Pretrained weights are included in `weights/3et/`.
 
 SEET: [processed data (Baidu; code: nckr)](https://pan.baidu.com/s/1-Aqv_NkDaXMp-zg805egVQ?pwd=nckr).
 
-Place SEET `test_3et.h5` in `data/seet/`. SEET weights are included in `weights/seet/`.
+Place SEET `train_3et.h5` and `test_3et.h5` in `data/seet/` (only the test file is needed for testing). SEET weights are included in `weights/seet/`.
 
 ### Testing
 
@@ -57,7 +62,9 @@ python -m scripts.reproduce_3et --train-h5 data/3et/train_aug.h5 --val-h5 data/3
 python -m scripts.reproduce_seet --train-h5 data/seet/train_3et.h5 --output local_run/train_seet
 ```
 
-See [TRAINING.md](TRAINING.md) for the matching environment, training settings and evaluation commands for the new weights.
+Training starts from the included 3ET weights. Testing defaults to the included dataset-specific weights; to test your newly trained weights, use the four checkpoint paths shown in [TRAINING.md](TRAINING.md). Use a new output path for each run.
+
+See [GPU reproduction records](results/retraining_20261208/README.md) for measured results and differences from the published scores. Timing depends on the hardware.
 
 ### Verification
 

@@ -1,0 +1,128 @@
+{
+  "source_commit": "f3cd899d485741b2d08f3015b062a8df1cba8ea6",
+  "training_seed": 42,
+  "actual_gpu_retraining_completed": true,
+  "training_from_random_initialization": "Both image refinement heads only; frozen published STNet/matcher are required inputs",
+  "training_code_unmodified": true,
+  "datasets_identical_to_reference": true,
+  "selected_epochs": {
+    "cnn": 3,
+    "heatmap": 7
+  },
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0,
+      "original_selected_epoch": null,
+      "retrained_selected_epoch": null
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0,
+      "original_selected_epoch": null,
+      "retrained_selected_epoch": null
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.1468484215438366,
+      "original_selected_epoch": 7,
+      "retrained_selected_epoch": 7
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.00010155141353607178,
+      "original_selected_epoch": 3,
+      "retrained_selected_epoch": 3
+    }
+  },
+  "results": {
+    "training_augmented_overlapping_occurrences": {
+      "retrained_metrics": {
+        "frames": 256628,
+        "mean_error_px": 0.8931923993273808,
+        "median_error_px": 0.6816164834392212,
+        "p1": 0.7140803030066867,
+        "p3": 0.9797488972364667,
+        "p5": 0.9932509313091323,
+        "p10": 0.9978295431519554,
+        "p15": 0.9987024019202893
+      },
+      "original_metrics": {
+        "frames": 256628,
+        "mean_error_px": 0.8927347887260347,
+        "median_error_px": 0.6826693496629581,
+        "p1": 0.7141387533706377,
+        "p3": 0.9798424178187883,
+        "p5": 0.9933171750549433,
+        "p10": 0.997868510061256,
+        "p15": 0.9987140919930795
+      },
+      "difference_percentage_points": {
+        "p3": -0.009352058232159344,
+        "p5": -0.006624374581098991,
+        "p10": -0.003896690930060842
+      },
+      "mean_error_difference_px": 0.0004576106013460812,
+      "retrained_median_ms_per_scored_frame": 1.2165378124023023,
+      "original_median_ms_per_scored_frame": 1.1818711948348417,
+      "retrained_median_ms_per_processed_frame": 1.1970769391149465,
+      "processed_frames": 260800,
+      "scored_frames": 256628
+    },
+    "public_evaluation_real_frames": {
+      "retrained_metrics": {
+        "frames": 8740,
+        "mean_error_px": 1.4066132032082308,
+        "median_error_px": 1.0300308688930484,
+        "p1": 0.48466819221967966,
+        "p3": 0.9318077803203662,
+        "p5": 0.9810068649885584,
+        "p10": 0.9924485125858123,
+        "p15": 0.9970251716247139
+      },
+      "original_metrics": {
+        "frames": 8740,
+        "mean_error_px": 1.3904395222613806,
+        "median_error_px": 1.0160296759935319,
+        "p1": 0.4925629290617849,
+        "p3": 0.9329519450800915,
+        "p5": 0.9804347826086957,
+        "p10": 0.9925629290617849,
+        "p15": 0.9969107551487414
+      },
+      "difference_percentage_points": {
+        "p3": -0.11441647597253413,
+        "p5": 0.057208237986272614,
+        "p10": -0.011441647597254523
+      },
+      "mean_error_difference_px": 0.016173680946850233,
+      "retrained_median_ms_per_scored_frame": 1.2470747998465934,
+      "original_median_ms_per_scored_frame": 1.2324347827813718,
+      "retrained_median_ms_per_processed_frame": 1.1719821237267987,
+      "processed_frames": 9300,
+      "scored_frames": 8740
+    }
+  },
+  "training_original_unique_frames": {
+    "frames": 33557,
+    "mean_error_px": 0.7746314546805676,
+    "median_error_px": 0.6193810612900569,
+    "p1": 0.7736984831778765,
+    "p3": 0.9861131805584528,
+    "p5": 0.9965133951187531,
+    "p10": 0.9991655988318384,
+    "p15": 0.9997317996245195
+  },
+  "verification": {
+    "reproduction_unit_tests_passed": 8,
+    "independent_full_test_verification": true,
+    "independent_full_training_metric_verification": true,
+    "training_torch_decoder_sample_max_error_px": 1.52587890625e-05
+  },
+  "total_parameters": 2302929,
+  "latency_measurement": "RTX3090, same inference configuration; median of 3 complete inference passes; includes padding computation; excludes loading and scoring. This is warm sequence processing per frame, not optimizer training-step latency.",
+  "strict_bitwise_reproducibility": false,
+  "conclusion": "The unmodified GitHub recipe completed and produced nearby accuracy, not identical trained parameters or exact identical scores. One seed-42 rerun is evidence for this environment, not a multi-seed or cross-hardware guarantee.",
+  "independent_generalization_test": false,
+  "selection_disclosure": "The 3ET public evaluation recordings were already used for historical head/configuration selection; this rerun follows that documented recipe."
+}

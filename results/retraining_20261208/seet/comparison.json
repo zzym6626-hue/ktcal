@@ -1,0 +1,113 @@
+{
+  "base_commit": "f3cd899d485741b2d08f3015b062a8df1cba8ea6",
+  "corrected_training_recipe": true,
+  "actual_full_gpu_training_completed": true,
+  "seed": 42,
+  "initial_weights": "Published weights/3et: pretrained STNet/matcher and pretrained 3ET image heads",
+  "selection_epochs": {
+    "backbone": 20,
+    "refiners": 8
+  },
+  "published_selection_epochs": {
+    "backbone": 20,
+    "refiners": 1
+  },
+  "released_test_metrics": {
+    "frames": 4000,
+    "mean_error_px": 1.2085165789710388,
+    "median_error_px": 0.9691331103941759,
+    "p1": 0.5135,
+    "p3": 0.958,
+    "p5": 1.0,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "unmodified_github_test_metrics": {
+    "frames": 4000,
+    "mean_error_px": 1.269760241524552,
+    "median_error_px": 1.03609310038904,
+    "p1": 0.485,
+    "p3": 0.93175,
+    "p5": 0.99575,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "corrected_retraining_test_metrics": {
+    "frames": 4000,
+    "mean_error_px": 1.2543881356030684,
+    "median_error_px": 1.0140161074081828,
+    "p1": 0.4915,
+    "p3": 0.93475,
+    "p5": 0.99575,
+    "p10": 1.0,
+    "p15": 1.0
+  },
+  "corrected_retraining_median_ms_per_frame": 1.1937501532956958,
+  "reference_median_ms_per_frame": 1.2027306323871017,
+  "test_difference_percentage_points": {
+    "p3": -2.3249999999999993,
+    "p5": -0.4249999999999976,
+    "p10": 0.0
+  },
+  "mean_error_difference_px": 0.045871556632029575,
+  "training_metrics": {
+    "frames": 25600,
+    "mean_error_px": 0.8689982863596143,
+    "median_error_px": 0.48945763868042075,
+    "p1": 0.7708203125,
+    "p3": 0.9591015625,
+    "p5": 0.986171875,
+    "p10": 0.9966015625,
+    "p15": 0.9973828125
+  },
+  "validation_metrics": {
+    "frames": 6400,
+    "mean_error_px": 1.4048131941412467,
+    "median_error_px": 0.8282994836552563,
+    "p1": 0.59171875,
+    "p3": 0.9125,
+    "p5": 0.96828125,
+    "p10": 0.99140625,
+    "p15": 0.993125
+  },
+  "historical_tracker_cache_comparison": {
+    "train": {
+      "dtype": "float64",
+      "bit_identical_to_historical": true,
+      "max_error_px": 0.0
+    },
+    "val": {
+      "dtype": "float64",
+      "bit_identical_to_historical": true,
+      "max_error_px": 0.0
+    }
+  },
+  "independent_verification": {
+    "test": true,
+    "train": true,
+    "validation": true
+  },
+  "strict_bitwise_reproducibility": false,
+  "published_seet_accuracy_reproduced": false,
+  "official_test_used_for_gradient_or_checkpoint_selection": false,
+  "precision_fix": "Preserve float64 tracker outputs through cached centers, perturbation and target construction; 3ET STNet-only float32 branch unchanged",
+  "remaining_difference": "Backbone parameters match exactly. Refiner parameters and validation-selected epoch differ despite exact historical tracker caches. Original 95.8% test P3 was not recovered in this rerun.",
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.02830718702170998
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.03313243389129639
+    }
+  }
+}

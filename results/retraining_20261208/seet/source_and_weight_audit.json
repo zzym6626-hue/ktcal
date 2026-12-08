@@ -1,0 +1,34 @@
+{
+  "source_commit": "f3cd899d485741b2d08f3015b062a8df1cba8ea6",
+  "github_training_code_unmodified": false,
+  "correction": "Preserve float64 SEET tracker caches before jitter and targets",
+  "changed_sources": {
+    "ktcal_paper/reproduction.py": {
+      "base_sha256": "bad5222447623d527d3986ba3beecbf95b86e3f8e372d27202b70c6b5188c15d",
+      "corrected_sha256": "db3f008aa1021abe5d476a2fd5db20bf6ead14f63c77d932d823952636b58fac"
+    },
+    "tests/ktcal_paper/test_reproduction.py": {
+      "base_sha256": "93fb96a72ab323e925628f077cbac662a386cdd36eacb9c29f0934b26af3c805",
+      "corrected_sha256": "3c6a0abc23a65f1eee8ccd5ee35341ed1f98adcbab54085a51c76661caee9168"
+    }
+  },
+  "repository_files_verified": 382,
+  "checkpoint_comparison": {
+    "stnet_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "matcher_best.pt": {
+      "tensors_bit_identical": true,
+      "max_parameter_abs_difference": 0.0
+    },
+    "local_heatmap.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.02830718702170998
+    },
+    "local_cnn.pt": {
+      "tensors_bit_identical": false,
+      "max_parameter_abs_difference": 0.03313243389129639
+    }
+  }
+}
