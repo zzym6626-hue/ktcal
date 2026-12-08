@@ -1,8 +1,0 @@
-{
-  "local_original_arrays_bit_identical": true,
-  "historical_training_split_arrays_bit_identical": true,
-  "historical_validation_split_arrays_bit_identical": true,
-  "gradient_sequences": 256,
-  "selection_sequences": 64,
-  "test_not_read": true
-}

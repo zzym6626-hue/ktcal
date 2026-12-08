@@ -1,5 +1,0 @@
-ORIGINAL_CROP_AUDIT {"train": {"shape": [25600, 6, 33, 33], "different_values": 0, "total_values": 167270400, "max_difference": 0.0}, "val": {"shape": [6400, 6, 33, 33], "different_values": 0, "total_values": 41817600, "max_difference": 0.0}}
-/root/miniconda3/envs/TDTracker/lib/python3.8/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
-  return self.fget.__get__(instance, owner)()
-REFINER_INITIAL {"epoch": 0, "validation": {"frames": 6400, "mean_error_px": 1.8034917494358296, "median_error_px": 1.105110476946243, "p1": 0.445, "p3": 0.8540625, "p5": 0.94328125, "p10": 0.99078125, "p15": 0.99296875}, "selected": true}
-{"epoch": 1, "loss": 0.7185292935371399, "validation": {"frames": 6400, "mean_error_px": 1.4738928605764712, "median_error_px": 0.9172667726054087, "p1": 0.5434375, "p3": 0.91046875, "p5": 0.9634375, "p10": 0.99125, "p15": 0.993125}, "selected": true}

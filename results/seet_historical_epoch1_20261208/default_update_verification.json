@@ -1,0 +1,24 @@
+{
+  "ready": true,
+  "documented_seet_recipe": {
+    "backbone_epochs": 20,
+    "refiner_epochs": 1
+  },
+  "tested_gpu_run_used_explicit_refiner_epochs": 1,
+  "current_default_refiner_epochs": 1,
+  "numerical_training_functions_unchanged": true,
+  "reference_gpu_threshold_accuracy": {
+    "p3": 0.958,
+    "p5": 1.0,
+    "p10": 1.0
+  },
+  "full_suite": {
+    "run": 208,
+    "passed": 200,
+    "skipped": 8
+  },
+  "all_report_hashes_and_metrics_verified": true,
+  "documentation_links_verified": true,
+  "strict_bitwise_reproducibility": false,
+  "reference_weights_replaced": false
+}

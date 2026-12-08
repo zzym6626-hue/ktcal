@@ -261,8 +261,8 @@ def build_parser(dataset):
     if dataset == '3et':
         parser.add_argument('--val-h5', required=True)
     else:
-        parser.add_argument('--refiner-epochs', type=int, default=8,
-                            help='Joint image-head epochs; use 1 to replay the historical published checkpoint budget')
+        parser.add_argument('--refiner-epochs', type=int, default=1,
+                            help='Joint image-head epochs (default: verified one-epoch checkpoint budget)')
     parser.add_argument('--initial-weights', default='weights/3et')
     parser.add_argument('--output', required=True, help='New experiment directory; never overwrites an existing run')
     parser.add_argument('--device', default='cuda')

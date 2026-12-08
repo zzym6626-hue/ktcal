@@ -1,9 +1,0 @@
-{
-  "first_attempt_torch_decoder_mean_error_px": 1.2696485577947556,
-  "first_attempt_official_decoder_mean_error_px": 1.269760241524552,
-  "torch_vs_official_global_max_error_px": 1.52587890625e-05,
-  "tracker_max_coordinate_difference_px": 1.0093219809361784,
-  "final_filtered_max_difference_px": 0.10293183762514957,
-  "threshold_metrics_unchanged": true,
-  "verification_adjustment": "Independent NumPy decoder preserves the official float32 normalization/multiplication arithmetic before discrete routing; additionally crosschecked against Torch expectation. Independent filtering and pixel scoring retain strict metric checks. Inference code and reported predictions are unchanged."
-}

@@ -48,9 +48,9 @@ class ReproductionTests(unittest.TestCase):
 
     def test_seet_historical_epoch_budget_is_explicit(self):
         args = ['--train-h5', 'train.h5', '--output', 'new_run']
-        self.assertEqual(r.build_parser('seet').parse_args(args).refiner_epochs, 8)
+        self.assertEqual(r.build_parser('seet').parse_args(args).refiner_epochs, 1)
         self.assertEqual(r.build_parser('seet').parse_args(
-            args + ['--refiner-epochs', '1']).refiner_epochs, 1)
+            args + ['--refiner-epochs', '2']).refiner_epochs, 2)
         with self.assertRaisesRegex(ValueError, 'Refiner epochs must be positive'):
             r.run('seet', args + ['--refiner-epochs', '0'])
 
@@ -241,8 +241,6 @@ class ReproductionTests(unittest.TestCase):
                         '--initial-weights', str(ROOT / 'weights/3et'), '--device', 'cpu']
                 if dataset == '3et':
                     args += ['--val-h5', str(root / 'val.h5')]
-                else:
-                    args += ['--refiner-epochs', '1']
                 with patch.object(r, 'check_h5', side_effect=lambda path, n: Path(path).resolve()), \
                      patch.object(r, 'train_stnet_3et', side_effect=backbone), \
                      patch.object(r, 'fit_3et_head', side_effect=single), \

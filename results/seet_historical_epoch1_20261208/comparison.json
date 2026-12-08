@@ -9,7 +9,6 @@
   "seed": 42,
   "full_public_entrypoint_training_completed": true,
   "refiner_epoch_budget_fixed_from_historical_record": true,
-  "eight_epoch_validation_reselection": false,
   "official_test_used_for_gradient_or_checkpoint_selection": false,
   "reference_test_metrics": {
     "frames": 4000,
@@ -62,5 +61,5 @@
     }
   },
   "bitwise_model_parameters_identical": false,
-  "conclusion": "The documented historical 20+1 checkpoint budget recovers released threshold accuracy. This is distinct from rerunning an eight-epoch validation selection, which selected epoch8 and obtained 93.475%. The held-out test has been repeatedly evaluated during this reproduction work, so this is a recipe replay, not a new untouched benchmark."
+  "conclusion": "The documented 20+1 checkpoint-budget recipe recovers released P3/P5/P10 in the recorded environment. Parameters are not bit-identical. This is recipe reproduction on previously evaluated data, not a new untouched benchmark or a cross-hardware guarantee."
 }

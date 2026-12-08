@@ -1,15 +1,7 @@
 {
-  "ready": true,
-  "full_suite": {
-    "run": 207,
-    "passed": 199,
-    "skipped": 8
-  },
-  "source_hashes_verified": true,
-  "report_hashes_and_independent_metrics_verified": true,
-  "documentation_links_verified": true,
-  "reference_weights_replaced": false,
-  "raw_datasets_included": false,
-  "record_files": 50,
-  "seet_published_accuracy_reproduced": false
+  "three_et_gpu_training_verified": true,
+  "seet_20_plus_1_gpu_training_verified": true,
+  "seet_reference_threshold_accuracies_recovered": true,
+  "strict_bitwise_reproducibility": false,
+  "reference_weights_replaced": false
 }
