@@ -1,0 +1,29 @@
+{
+  "ready": true,
+  "default_file": "data/3et/test_aug.h5",
+  "default_scoring": "processed",
+  "scored_frames": 9300,
+  "real_frames": 8740,
+  "included_padding_frames": 560,
+  "metrics": {
+    "frames": 9300,
+    "mean_error_px": 1.4381396604369814,
+    "median_error_px": 1.063202421643966,
+    "p1": 0.46956989247311826,
+    "p3": 0.9267741935483871,
+    "p5": 0.9713978494623656,
+    "p10": 0.9930107526881721,
+    "p15": 0.9970967741935484
+  },
+  "median_ms_per_frame": 1.1515595795967246,
+  "full_suite": {
+    "run": 210,
+    "passed": 202,
+    "skipped": 8
+  },
+  "both_scoring_modes_gpu_verified": true,
+  "independent_verification_passed": true,
+  "source_and_weight_hashes_verified": true,
+  "documentation_links_verified": true,
+  "reference_weights_changed": false
+}

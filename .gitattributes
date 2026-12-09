@@ -5,3 +5,4 @@
 # Preserve byte-exact audit artifacts and their recorded hashes.
 results/retraining_20261208/** -text
 results/seet_historical_epoch1_20261208/** -text
+results/3et_test_aug_9300/** -text

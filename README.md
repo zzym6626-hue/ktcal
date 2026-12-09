@@ -33,15 +33,21 @@ From the repository root:
 python -m scripts.evaluate_3et
 ```
 
-Prints P3/P5/P10, mean pixel error and ms/frame on 8,740 real frames, excluding repeated padding. Results are saved to `local_run/3et_eval.json`.
+Prints P3/P5/P10, mean pixel error and ms/frame on all 9,300 frames in `test_aug.h5`, including 560 repeated padding frames. Results are saved to `local_run/3et_eval.json`.
 
 To use another data path or output file:
 
 ```bash
-python -m scripts.evaluate_3et --h5 /path/to/test_aug.h5 --output local_run/3et_val_2.json
+python -m scripts.evaluate_3et --h5 /path/to/test_aug.h5 --output local_run/3et_test_2.json
 ```
 
-`test_200_200.h5` is also supported via `--h5`. Both files contain the same recordings. See [3ET evaluation details](EVALUATION_3ET.md) for scores, padding and timing definitions.
+The default 3ET result uses `test_aug.h5`:
+
+| Frames | P3 | P5 | P10 | Mean error (px) | ms/frame |
+|---:|---:|---:|---:|---:|---:|
+| 9,300 | 92.68% | 97.14% | 99.30% | 1.438 | 1.152 |
+
+Scores and timing include repeated padding. See [3ET evaluation details](EVALUATION_3ET.md) for the verified report and optional real-frame-only comparison.
 
 SEET:
 

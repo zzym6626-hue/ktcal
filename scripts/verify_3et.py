@@ -12,7 +12,7 @@ from ktcal_paper.combined_3et import (
     _sha256, load_matcher_checkpoint, load_stnet_checkpoint, validate_validation_h5,
 )
 from ktcal_paper.offline_batch import OfflineBatchTracker
-from ktcal_paper.processed_3et import METHOD, load_processed_3et
+from ktcal_paper.processed_3et import METHOD, PROCESSED_METHOD, load_processed_3et, select_scoring_scope
 from ktcal_paper.offline_experiment import spatial_view, undo_view, validate_candidate_metrics
 
 
@@ -83,10 +83,12 @@ def main(argv=None):
     with Path(args.expected_report).open() as handle:
         expected = json.load(handle)
     config = expected['config']
-    padding_aware = expected.get('method') == METHOD
-    refined = expected.get('method') in ('offline_image_refined_v1', METHOD)
+    padding_aware = expected.get('method') in (METHOD, PROCESSED_METHOD)
+    refined = expected.get('method') in ('offline_image_refined_v1', METHOD, PROCESSED_METHOD)
     if padding_aware:
         h5, frame_array, norm_labels, real_mask, data_protocol = load_processed_3et(config['h5'])
+        if 'scoring_frames' in config:
+            real_mask, data_protocol = select_scoring_scope(real_mask, data_protocol, config['scoring_frames'])
         if (expected['processed_frames'] != real_mask.size or expected['scored_frames'] != real_mask.sum()
                 or expected['data_protocol'] != data_protocol):
             raise ValueError('Scoring mask/protocol mismatch')
@@ -196,6 +198,7 @@ def main(argv=None):
         independent_refinement_filter=refined,
         routing_scope='Raw tracker invariance; refined final outputs also use local event images',
         processed_frames=int(real_mask.size), scored_frames=int(real_mask.sum()),
+        scoring_frames=config.get('scoring_frames', 'real' if padding_aware else 'processed'),
         padding_aware=padding_aware, independent_holdout=False, labels_used_for_inference=False, passed=True,
     )
     output.parent.mkdir(parents=True, exist_ok=True)

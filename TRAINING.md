@@ -2,7 +2,7 @@
 
 These commands implement the measured adaptation recipes for the included weights. They start from the provided pretrained STNet and matcher in `weights/3et/`, rather than training the original backbone from scratch. SEET also starts from the two provided 3ET image heads. The verified SEET recipe uses 20 backbone epochs and one joint image-head epoch. See [SEET reproduction](results/seet_historical_epoch1_20261208/README.md) for its complete GPU run and [3ET reproduction](results/retraining_20261208/README.md) for the 3ET run.
 
-**3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained for comparison with the published weights; current evaluation excludes padding and scores all 8740 real frames. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
+**3ET protocol correction:** the historical `test_aug.h5` selection file and `test_200_200.h5` contain the same public evaluation recordings. They are not independent splits. The historical selection procedures below are retained for comparison with the published weights; the default evaluation now scores all 9300 stored frames of `test_aug.h5`, including repeated padding; `--scoring-frames real` retains the separate 8740-frame comparison. See [EVALUATION_3ET.md](EVALUATION_3ET.md).
 
 ## Environment
 
@@ -57,7 +57,7 @@ Evaluate the newly trained weights:
 python -m scripts.evaluate_3et --h5 data/3et/test_aug.h5 --stnet local_run/train_3et/weights/stnet_best.pt --matcher local_run/train_3et/weights/matcher_best.pt --heatmap-checkpoint local_run/train_3et/weights/local_heatmap.pt --cnn-checkpoint local_run/train_3et/weights/local_cnn.pt --output local_run/retrained_3et.json
 ```
 
-The final blend and filter are fixed to the published configuration: raw tracker + .5 heatmap offset + .25 CNN offset, then median15 and Gaussian sigma2. Their selection followed the original head experiments; the training CLI does not search them again. The historical padding-inclusive 9300-frame selection result was P3 **92.6774%**, P5 **97.1398%**, P10 **99.3011%**, mean **1.43814 px**. Current evaluation on the 8740 real frames gives approximately P3 **93.2952%**, P5 **98.0435%**, P10 **99.2563%**, mean **1.39044 px** with the fixed included weights. The same recordings were repeatedly used for head/configuration selection; neither packing is an independent new test result.
+The final blend and filter remain raw tracker + .5 heatmap offset + .25 CNN offset, followed by median15 and Gaussian sigma2. The default test command scores all **9300 stored frames of `test_aug.h5`, including 560 repeated padding frames**. With the provided weights, the measured result is P3 **92.6774%**, P5 **97.1398%**, P10 **99.3011%**, mean **1.438140 px**. See [3ET evaluation details](EVALUATION_3ET.md) for timing and the verified report. The optional `--scoring-frames real` scores 8740 real frames separately. Both are the same recordings, historically used for head/configuration selection; neither is a new untouched holdout.
 
 ## SEET: fine-tune the backbone and both heads
 
@@ -105,6 +105,6 @@ The reproduction tests compare CPU parameter updates, losses and selection metri
 
 Board-build checks in the full suite additionally need GNU make and a C++ compiler; those checks are skipped when the tools are unavailable. Model export checks may require the optional ONNX packages.
 
-Full GPU training has been executed for both documented recipes. The 3ET rerun obtained test P3 **93.1808%**, mean **1.406613 px**, and **1.247075 ms/frame**, versus released-weight P3 **93.2952%**. The SEET 20+1 recipe recovered P3 **95.80%**, P5/P10 **100%**. The full regression suite ran 208 tests: 200 passed and 8 optional checks were skipped. The linked records retain the actual training arguments, evaluation results and checks.
+Full GPU training has been executed for both documented recipes. The 3ET rerun's saved full predictions have been rescored on all 9300 stored test frames: P3 **92.5699%**, mean **1.451509 px**, and original per-processed-frame timing **1.171982 ms/frame**. This rescore is explicitly distinguished from the fresh provided-weight inference report. The SEET 20+1 recipe recovered P3 **95.80%**, P5/P10 **100%**. The updated regression suite ran 210 tests: 202 passed and 8 optional checks were skipped. The linked records retain exact training arguments and scoring scopes.
 
 These recipes do not guarantee byte-identical tensors, identical selected epochs or published accuracy on each rerun. Default evaluation loads the bundled reference weights; the four-checkpoint commands above load the newly trained weights. Preserve that distinction when reporting results. The fixed smoothing uses future context; reported timing is warm sequence processing per frame, not single-frame response latency.

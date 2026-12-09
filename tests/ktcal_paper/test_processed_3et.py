@@ -7,12 +7,42 @@ import unittest
 import h5py
 import numpy as np
 
-from ktcal_paper.processed_3et import RECORDING_LENGTHS, real_frame_mask, assert_repeat_padding, load_processed_3et
+from ktcal_paper.processed_3et import RECORDING_LENGTHS, real_frame_mask, assert_repeat_padding, load_processed_3et, select_scoring_scope
 from ktcal_paper.evaluation_protocol import summarize_pixel_errors
 from scripts.verify_3et import validate_reproduction
 
 
 class Processed3ETTests(unittest.TestCase):
+    def test_default_scores_test_aug_including_padding(self):
+        from scripts.evaluate_3et import build_parser
+        args = build_parser().parse_args([])
+        self.assertEqual(args.h5, 'data/3et/test_aug.h5')
+        self.assertEqual(args.scoring_frames, 'processed')
+        original = real_frame_mask((93, 100, 2, 60, 80))
+        protocol = dict(mask_rule='Exclude repeat-last padding')
+        all_frames, meta = select_scoring_scope(original, protocol, args.scoring_frames)
+        real, real_meta = select_scoring_scope(original, protocol, 'real')
+        self.assertEqual(int(all_frames.sum()), 9300)
+        self.assertEqual(meta['included_padding_frames'], 560)
+        self.assertEqual(meta['real_frames'], 8740)
+        self.assertEqual(meta['scored_frames'], 9300)
+        self.assertEqual(int(real.sum()), 8740)
+        self.assertEqual(real_meta['included_padding_frames'], 0)
+        self.assertEqual(int(original.sum()), 8740)
+
+    def test_processed_scores_retain_padding_errors(self):
+        original = real_frame_mask((93, 100, 2, 60, 80))
+        mask, _ = select_scoring_scope(original, dict(mask_rule='real'), 'processed')
+        labels = np.full(original.shape + (2,), .5, np.float32)
+        pred = labels.copy()
+        pred[~original] = 10
+        metric = summarize_pixel_errors(pred[mask], labels[mask])
+        self.assertEqual(metric['frames'], 9300)
+        self.assertEqual(metric['p3'], 8740 / 9300)
+        self.assertEqual(summarize_pixel_errors(pred[original], labels[original])['p3'], 1.)
+        with self.assertRaisesRegex(ValueError, 'Scoring scope'):
+            select_scoring_scope(original, dict(mask_rule='real'), 'unknown')
+
     def test_real_counts_and_extra_windows(self):
         a = real_frame_mask((93, 100, 2, 60, 80))
         b = real_frame_mask((50, 200, 2, 60, 80))

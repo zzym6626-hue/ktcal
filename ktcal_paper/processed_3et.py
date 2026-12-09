@@ -12,6 +12,20 @@ RECORDING_IDS = ('1_1', '2_2', '3_1', '4_2', '5_2', '6_4', '7_5', '8_2', '8_3', 
 RECORDING_LENGTHS = (699, 565, 672, 412, 669, 905, 1039, 736, 1160, 645, 1238)
 LENGTH_SOURCE = 'https://github.com/rhwxmx/TDTracker/blob/main/test.py'
 METHOD = 'offline_image_refined_real_frames_v2'
+PROCESSED_METHOD = 'offline_image_refined_processed_frames_v3'
+
+
+def select_scoring_scope(real_mask, protocol, scope):
+    """Select the declared denominator without changing inference or real-frame metadata."""
+    if scope not in ('processed', 'real'):
+        raise ValueError('Scoring scope must be processed or real')
+    mask = np.ones_like(real_mask, dtype=bool) if scope == 'processed' else real_mask.copy()
+    metadata = dict(protocol, scoring_scope=scope, real_frames=int(real_mask.sum()),
+                    scored_frames=int(mask.sum()),
+                    included_padding_frames=int((mask & ~real_mask).sum()),
+                    mask_rule=('Score every stored processed frame, including repeated tail padding'
+                               if scope == 'processed' else protocol['mask_rule']))
+    return mask, metadata
 
 
 def real_frame_mask(shape, lengths=RECORDING_LENGTHS):
