@@ -23,7 +23,7 @@ Fresh RTX 3090 inference, three timed repeats, with unchanged provided weights:
 
 | Data file | Scored frames | P3 | P5 | P10 | Mean error (px) | ms/frame |
 |---|---:|---:|---:|---:|---:|---:|
-| test_aug.h5 | 9,300 | 92.6774% | 97.1398% | 99.3011% | 1.438140 | 1.151560 |
+| test_aug.h5 | 9,300 | 92.6774% | 97.1398% | 99.3011% | 1.438140 | 1.164147 |
 
 The reference report and independent verification are in [`results/3et_test_aug_9300/`](results/3et_test_aug_9300/). Pixel thresholds are strict <3/<5/<10 on the 80×60 grid. Mean error is average Euclidean pixel distance, not mean squared error. Frame count and padding inclusion must accompany comparisons: padding-inclusive results are not directly comparable to baselines that trim padding.
 

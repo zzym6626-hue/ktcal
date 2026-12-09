@@ -45,7 +45,7 @@ The default 3ET result uses `test_aug.h5`:
 
 | Frames | P3 | P5 | P10 | Mean error (px) | ms/frame |
 |---:|---:|---:|---:|---:|---:|
-| 9,300 | 92.68% | 97.14% | 99.30% | 1.438 | 1.152 |
+| 9,300 | 92.68% | 97.14% | 99.30% | 1.438 | 1.164 |
 
 Scores and timing include repeated padding. See [3ET evaluation details](EVALUATION_3ET.md) for the verified report and optional real-frame-only comparison.
 

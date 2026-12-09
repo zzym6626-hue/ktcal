@@ -1,7 +1,7 @@
 {
   "implementation_sha256": {
     "scripts/evaluate_3et.py": "39df8f2ae0890613cfe7be8c7b31ab64262c91d09c7ed25343400c5ffdc60c79",
-    "ktcal_paper/processed_3et.py": "653e4775e1c36454a01b8ce04361b648ef876827f2c4b860e1f441d93669d4a2",
+    "ktcal_paper/processed_3et.py": "fa53b59239c80dbdcedbfb03c68a71cd4d3b71344b9669044f63cc85a563e38b",
     "ktcal_paper/image_refinement.py": "0a7914b0c61a3f6a6436670d23f90d5bf3399f97e10add0c00b1c720fb2da734",
     "models/local_refinement.py": "c33fc49ae8870a140cf5f3d5952d5e7c8ba7795ea5db08785908b54ebab9e1c6",
     "models/STNet.py": "04ec2f5435047e0e3ef4a204385002f9129fcb109909fbf0d1b6c239a4f17541",
@@ -29,7 +29,7 @@
     "scoring_frames": "processed",
     "stnet": "weights/3et/stnet_best.pt",
     "matcher": "weights/3et/matcher_best.pt",
-    "output": "/root/autodl-tmp/3et_processed_default_20261209/reference_final.json",
+    "output": "/root/autodl-tmp/3et_processed_default_20261209/reference_consistent.json",
     "device": "cuda",
     "batch_size": 1,
     "track_batch": 1,
@@ -111,11 +111,11 @@
   },
   "latency": [
     {
-      "stnet_ms": 3300.899989902973,
-      "stnet_filtered_ms": 3305.770929902792,
-      "total_ms": 10640.620045363903,
-      "ms_per_frame": 1.144152693049882,
-      "ms_per_processed_frame": 1.144152693049882,
+      "stnet_ms": 3327.556472271681,
+      "stnet_filtered_ms": 3332.3978409171104,
+      "total_ms": 10916.675314307213,
+      "ms_per_frame": 1.1738360553018508,
+      "ms_per_processed_frame": 1.1738360553018508,
       "metrics": {
         "stnet": {
           "frames": 9300,
@@ -153,11 +153,11 @@
       }
     },
     {
-      "stnet_ms": 3278.7292562425137,
-      "stnet_filtered_ms": 3283.5543379187584,
-      "total_ms": 10709.504090249538,
-      "ms_per_frame": 1.1515595795967246,
-      "ms_per_processed_frame": 1.1515595795967246,
+      "stnet_ms": 3281.858015805483,
+      "stnet_filtered_ms": 3286.6915091872215,
+      "total_ms": 10826.567970216274,
+      "ms_per_frame": 1.1641470935716425,
+      "ms_per_processed_frame": 1.1641470935716425,
       "metrics": {
         "stnet": {
           "frames": 9300,
@@ -195,11 +195,11 @@
       }
     },
     {
-      "stnet_ms": 3295.738887041807,
-      "stnet_filtered_ms": 3300.5233854055405,
-      "total_ms": 10755.976311862469,
-      "ms_per_frame": 1.1565565926733838,
-      "ms_per_processed_frame": 1.1565565926733838,
+      "stnet_ms": 3291.296634823084,
+      "stnet_filtered_ms": 3296.0008941590786,
+      "total_ms": 10756.896693259478,
+      "ms_per_frame": 1.1566555584149976,
+      "ms_per_processed_frame": 1.1566555584149976,
       "metrics": {
         "stnet": {
           "frames": 9300,
@@ -237,8 +237,8 @@
       }
     }
   ],
-  "median_ms_per_frame": 1.1515595795967246,
-  "median_ms_per_processed_frame": 1.1515595795967246,
+  "median_ms_per_frame": 1.1641470935716425,
+  "median_ms_per_processed_frame": 1.1641470935716425,
   "processed_frames": 9300,
   "scored_frames": 9300,
   "real_frames": 8740,
@@ -256,7 +256,7 @@
     "inference_window": 100,
     "processed_frames": 9300,
     "scored_frames": 9300,
-    "excluded_padding_frames": 560,
+    "excluded_padding_frames": 0,
     "recording_ids": [
       "1_1",
       "2_2",

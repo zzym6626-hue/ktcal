@@ -24,10 +24,12 @@ class Processed3ETTests(unittest.TestCase):
         real, real_meta = select_scoring_scope(original, protocol, 'real')
         self.assertEqual(int(all_frames.sum()), 9300)
         self.assertEqual(meta['included_padding_frames'], 560)
+        self.assertEqual(meta['excluded_padding_frames'], 0)
         self.assertEqual(meta['real_frames'], 8740)
         self.assertEqual(meta['scored_frames'], 9300)
         self.assertEqual(int(real.sum()), 8740)
         self.assertEqual(real_meta['included_padding_frames'], 0)
+        self.assertEqual(real_meta['excluded_padding_frames'], 560)
         self.assertEqual(int(original.sum()), 8740)
 
     def test_processed_scores_retain_padding_errors(self):

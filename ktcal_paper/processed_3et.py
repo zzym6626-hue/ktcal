@@ -23,6 +23,7 @@ def select_scoring_scope(real_mask, protocol, scope):
     metadata = dict(protocol, scoring_scope=scope, real_frames=int(real_mask.sum()),
                     scored_frames=int(mask.sum()),
                     included_padding_frames=int((mask & ~real_mask).sum()),
+                    excluded_padding_frames=int((~mask & ~real_mask).sum()),
                     mask_rule=('Score every stored processed frame, including repeated tail padding'
                                if scope == 'processed' else protocol['mask_rule']))
     return mask, metadata
